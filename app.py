@@ -400,7 +400,7 @@ with st.sidebar:
     """, unsafe_allow_html=True)
 
     PAGES = {
-        "ℹ️ About the Project": "About",
+        "ℹ️ About": "About",
         "🏠 Dashboard": "Dashboard",
         "➕ Add Consumption Data": "Add Consumption Data",
         "🧾 Bill Estimator": "Bill Estimator",
