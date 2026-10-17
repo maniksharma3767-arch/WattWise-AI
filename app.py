@@ -1,6 +1,7 @@
 """
 app.py — WattWise Main Application Entry Point
-Configures Streamlit page settings, sidebar navigation, and routes pages.
+Configures Streamlit page settings, responsive multi-mode theme styles,
+streamlined sidebar navigation, and page routing.
 
 Run with:  streamlit run app.py
 """
@@ -29,17 +30,17 @@ st.set_page_config(
 import database as db
 db.initialize_database()
 
-# ── Global CSS Styling ─────────────────────────────────────────────────────────
+# ── Global CSS Styling: Multi-Mode Contrast, Fluid Scaling, & Navigation ───────
 st.markdown("""
 <style>
     /* ══════════════════════════════════════════════════════════════════════════
-       CSS Custom Properties: Light, Dark, and System Mode Support
+       Global Theme Variables (Dark default, System & Explicit Light overrides)
        ══════════════════════════════════════════════════════════════════════════ */
     :root {
-        --bg-app: #0e1117;
-        --bg-surface: #151922;
-        --bg-surface-elevated: #1e2433;
-        --bg-surface-hover: #262e40;
+        --bg-app: #0b0f14;
+        --bg-surface: #141a23;
+        --bg-surface-elevated: #1d2533;
+        --bg-surface-hover: #252f40;
         --border-subtle: rgba(255, 255, 255, 0.08);
         --border-medium: rgba(255, 255, 255, 0.16);
         --border-strong: rgba(255, 255, 255, 0.28);
@@ -49,17 +50,17 @@ st.markdown("""
         --accent-green: #2e8b57;
         --accent-green-light: #4ade80;
         --accent-green-glow: rgba(74, 222, 128, 0.15);
-        --grid-line-color: rgba(255, 255, 255, 0.12);
+        --grid-line-color: rgba(255, 255, 255, 0.09);
         --card-radius: 12px;
-        --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
     }
 
     /* System Light Preference */
     @media (prefers-color-scheme: light) {
         :root {
-            --bg-app: #f8fafc;
+            --bg-app: #f4f6f9;
             --bg-surface: #ffffff;
-            --bg-surface-elevated: #f1f5f9;
+            --bg-surface-elevated: #edf2f7;
             --bg-surface-hover: #e2e8f0;
             --border-subtle: rgba(0, 0, 0, 0.08);
             --border-medium: rgba(0, 0, 0, 0.16);
@@ -67,7 +68,7 @@ st.markdown("""
             --text-primary: #0f172a;
             --text-secondary: #475569;
             --text-muted: #64748b;
-            --accent-green: #1a6b3c;
+            --accent-green: #15803d;
             --accent-green-light: #16a34a;
             --accent-green-glow: rgba(22, 163, 74, 0.12);
             --grid-line-color: rgba(0, 0, 0, 0.08);
@@ -77,9 +78,9 @@ st.markdown("""
 
     /* Streamlit Explicit Theme overrides */
     [data-theme="light"], .stApp[data-test-theme="light"] {
-        --bg-app: #f8fafc;
+        --bg-app: #f4f6f9;
         --bg-surface: #ffffff;
-        --bg-surface-elevated: #f1f5f9;
+        --bg-surface-elevated: #edf2f7;
         --bg-surface-hover: #e2e8f0;
         --border-subtle: rgba(0, 0, 0, 0.08);
         --border-medium: rgba(0, 0, 0, 0.16);
@@ -87,7 +88,7 @@ st.markdown("""
         --text-primary: #0f172a;
         --text-secondary: #475569;
         --text-muted: #64748b;
-        --accent-green: #1a6b3c;
+        --accent-green: #15803d;
         --accent-green-light: #16a34a;
         --accent-green-glow: rgba(22, 163, 74, 0.12);
         --grid-line-color: rgba(0, 0, 0, 0.08);
@@ -95,10 +96,10 @@ st.markdown("""
     }
 
     [data-theme="dark"], .stApp[data-test-theme="dark"] {
-        --bg-app: #0e1117;
-        --bg-surface: #151922;
-        --bg-surface-elevated: #1e2433;
-        --bg-surface-hover: #262e40;
+        --bg-app: #0b0f14;
+        --bg-surface: #141a23;
+        --bg-surface-elevated: #1d2533;
+        --bg-surface-hover: #252f40;
         --border-subtle: rgba(255, 255, 255, 0.08);
         --border-medium: rgba(255, 255, 255, 0.16);
         --border-strong: rgba(255, 255, 255, 0.28);
@@ -108,69 +109,129 @@ st.markdown("""
         --accent-green: #2e8b57;
         --accent-green-light: #4ade80;
         --accent-green-glow: rgba(74, 222, 128, 0.15);
-        --grid-line-color: rgba(255, 255, 255, 0.12);
-        --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        --grid-line-color: rgba(255, 255, 255, 0.09);
+        --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Base Body and App Background Application */
+    html, body, .stApp, [data-testid="stAppViewContainer"], section[data-testid="stMain"], .main {
+        background-color: var(--bg-app) !important;
+        color: var(--text-primary) !important;
+    }
+
+    header[data-testid="stHeader"] {
+        background: transparent !important;
     }
 
     /* ══════════════════════════════════════════════════════════════════════════
-       Responsive Fluid Container & Layout Scaling
+       Fluid Layout Scaling: Fill available width cleanly without lopsided margins
        ══════════════════════════════════════════════════════════════════════════ */
     .main .block-container, div[data-testid="stMainBlockContainer"] {
-        padding-top: 1.5rem !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding-top: 1.25rem !important;
         padding-bottom: 2.5rem !important;
         padding-left: clamp(1rem, 2.5vw, 2.5rem) !important;
         padding-right: clamp(1rem, 2.5vw, 2.5rem) !important;
-        max-width: 1440px !important;
-        margin: 0 auto !important;
     }
 
     /* ══════════════════════════════════════════════════════════════════════════
-       Sidebar Styling
+       Sidebar UI: Clean, Sleek, Professional Navigation (Strictly Navigation)
        ══════════════════════════════════════════════════════════════════════════ */
     [data-testid="stSidebar"] {
-        background: linear-gradient(180deg, #0d381e 0%, #134e2c 40%, #1c6b3d 100%) !important;
+        background: linear-gradient(180deg, #092614 0%, #0d381e 50%, #134e2b 100%) !important;
         border-right: 1px solid rgba(255, 255, 255, 0.08);
+        padding: 0.5rem 0.25rem;
     }
-    [data-testid="stSidebar"] * {
-        color: #e8f5e9 !important;
+
+    .sidebar-brand-container {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.75rem 0.6rem 1rem;
+        margin-bottom: 0.5rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
     }
-    
+
+    .sidebar-brand-icon {
+        font-size: 1.8rem;
+        line-height: 1;
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 10px;
+        padding: 0.35rem 0.45rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .sidebar-brand-text {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .brand-title {
+        font-size: 1.3rem;
+        font-weight: 800;
+        color: #ffffff !important;
+        letter-spacing: 0.5px;
+        line-height: 1.1;
+    }
+
+    .brand-subtitle {
+        font-size: 0.72rem;
+        font-weight: 500;
+        color: #a8ddb5 !important;
+        letter-spacing: 0.3px;
+        margin-top: 2px;
+    }
+
+    /* Clean Sidebar Radio Navigation */
     [data-testid="stSidebar"] div[role="radiogroup"] {
         gap: 6px;
         display: flex;
         flex-direction: column;
     }
+
     [data-testid="stSidebar"] div[role="radiogroup"] > label {
-        background: rgba(255, 255, 255, 0.05);
+        background: rgba(255, 255, 255, 0.04);
         padding: 10px 14px;
         border-radius: 10px;
         border: 1px solid rgba(255, 255, 255, 0.08);
         cursor: pointer;
-        transition: all 0.25s ease-in-out;
+        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
         margin-bottom: 2px;
         display: flex;
         align-items: center;
     }
+
     [data-testid="stSidebar"] div[role="radiogroup"] > label:hover {
-        background: rgba(255, 255, 255, 0.15) !important;
+        background: rgba(255, 255, 255, 0.14) !important;
         border-color: rgba(74, 222, 128, 0.4);
         transform: translateX(4px);
     }
+
     [data-testid="stSidebar"] div[role="radiogroup"] > label > div:first-child {
         display: none !important;
     }
+
     [data-testid="stSidebar"] div[role="radiogroup"] > label div[data-testid="stMarkdownContainer"] p {
         color: #e2f1e7 !important;
         font-weight: 500 !important;
-        font-size: 0.93rem !important;
+        font-size: 0.92rem !important;
         letter-spacing: 0.2px;
         margin: 0 !important;
     }
+
+    /* Active Selected Item */
     [data-testid="stSidebar"] div[role="radiogroup"] > label:has(input:checked) {
-        background: linear-gradient(90deg, rgba(46, 139, 87, 0.85) 0%, rgba(30, 110, 65, 0.95) 100%) !important;
+        background: linear-gradient(90deg, rgba(34, 120, 68, 0.9) 0%, rgba(20, 90, 50, 0.95) 100%) !important;
         border: 1px solid #4ade80 !important;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2), inset 0 0 8px rgba(74, 222, 128, 0.25);
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25), inset 0 0 10px rgba(74, 222, 128, 0.25);
     }
+
     [data-testid="stSidebar"] div[role="radiogroup"] > label:has(input:checked) div[data-testid="stMarkdownContainer"] p {
         color: #ffffff !important;
         font-weight: 700 !important;
@@ -312,10 +373,6 @@ st.markdown("""
         background: var(--bg-surface);
         border: 1px solid var(--border-subtle);
     }
-
-    header[data-testid="stHeader"] {
-        background: rgba(0,0,0,0);
-    }
 </style>
 """, unsafe_allow_html=True)
 
@@ -330,23 +387,18 @@ from views.recommendations_page import render_recommendations
 from views.reports import render_reports
 from views.about import render_about
 
-# ── Sidebar Navigation ─────────────────────────────────────────────────────────
+# ── Sidebar Navigation (Strictly Navigation, Crisp & Minimal) ──────────────────
 with st.sidebar:
-    # Brand mark
     st.markdown("""
-    <div style='text-align:center; padding:1rem 0 0.5rem;'>
-        <div style='font-size:2.5rem;'>⚡</div>
-        <div style='font-size:1.4rem; font-weight:700; color:white; letter-spacing:1px;'>
-            WattWise
-        </div>
-        <div style='font-size:0.75rem; color:#a8ddb5; margin-top:0.2rem;'>
-            AI Electricity Analyzer
+    <div class="sidebar-brand-container">
+        <div class="sidebar-brand-icon">⚡</div>
+        <div class="sidebar-brand-text">
+            <span class="brand-title">WattWise</span>
+            <span class="brand-subtitle">Energy Intelligence</span>
         </div>
     </div>
-    <hr style='border-color:#ffffff33; margin:0.8rem 0;'/>
     """, unsafe_allow_html=True)
 
-    # Navigation menu
     PAGES = {
         "ℹ️ About the Project": "About",
         "🏠 Dashboard": "Dashboard",
@@ -365,32 +417,12 @@ with st.sidebar:
         label_visibility="collapsed",
     )
 
-    # ── Sidebar Status Summary ────────────────────────────────────────────────
-    st.markdown("<hr style='border-color: rgba(255, 255, 255, 0.12); margin: 0.9rem 0 0.6rem;'/>", unsafe_allow_html=True)
-    df_quick = db.get_all_consumption()
-    if not df_quick.empty:
-        total_kwh = df_quick["kwh"].sum()
-        log_count = len(df_quick)
-        st.markdown(f"""
-        <div style='background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08);
-                    border-radius: 8px; padding: 0.55rem 0.8rem; margin-top: 0.2rem;'>
-            <div style='display: flex; justify-content: space-between; font-size: 0.74rem; color: #d1fae5;'>
-                <span>📊 <b>{log_count}</b> reading(s)</span>
-                <span>⚡ <b>{total_kwh:,.0f}</b> kWh</span>
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
-
-    st.markdown("""
-    <div style='font-size: 0.7rem; color: #88bb99; text-align: center; padding: 0.6rem 0 0.2rem;'>
-        WattWise · Autonomous Energy Intelligence
-    </div>
-    """, unsafe_allow_html=True)
-
 # ── Page Router ────────────────────────────────────────────────────────────────
 page_name = PAGES[selected]
 
-if page_name == "Dashboard":
+if page_name == "About":
+    render_about()
+elif page_name == "Dashboard":
     render_dashboard()
 elif page_name == "Add Consumption Data":
     render_add_consumption()
@@ -406,5 +438,3 @@ elif page_name == "Energy Recommendations":
     render_recommendations()
 elif page_name == "Reports & Data":
     render_reports()
-elif page_name == "About":
-    render_about()

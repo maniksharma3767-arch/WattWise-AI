@@ -1,6 +1,7 @@
 """
-pages/dashboard.py — WattWise Main Dashboard
-Displays KPI cards, consumption trend, and alerts.
+views/dashboard.py — WattWise Main Dashboard
+Displays KPI cards, consumption trend, monthly analysis, alerts, category breakdown,
+quick stats, and appliance energy overview with full multi-mode visibility.
 """
 
 import streamlit as st
@@ -26,187 +27,182 @@ def _kpi_card(label: str, value: str, delta: str = "", delta_color: str = "norma
 
 
 def render_dashboard():
-    # ── Scoped Dashboard Responsive & Contrast CSS ────────────────────────────
-    st.markdown("""
-    <style>
-        .dashboard-header {
-            background: linear-gradient(135deg, #0d381e 0%, #155730 50%, #2e8b57 100%);
-            border: 1px solid rgba(74, 222, 128, 0.3);
-            border-radius: var(--card-radius);
-            padding: 1.15rem 1.6rem;
-            margin-bottom: 1.4rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 0.85rem;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
-        }
-        .header-main {
-            display: flex;
-            align-items: center;
-            gap: 0.9rem;
-            flex-wrap: wrap;
-        }
-        .header-icon-wrap {
-            font-size: 2.1rem;
-            line-height: 1;
-            background: rgba(255, 255, 255, 0.15);
-            padding: 0.45rem;
-            border-radius: 10px;
-        }
-        .header-title {
-            color: #ffffff !important;
-            font-size: clamp(1.35rem, 2.2vw, 1.95rem) !important;
-            font-weight: 700 !important;
-            margin: 0 !important;
-            letter-spacing: -0.4px;
-            line-height: 1.2 !important;
-        }
-        .header-subtitle {
-            color: #d1fae5 !important;
-            font-size: clamp(0.8rem, 1.1vw, 0.92rem) !important;
-            margin: 0.2rem 0 0 !important;
-        }
-        .header-badge {
-            background: rgba(255, 255, 255, 0.12);
-            border: 1px solid rgba(255, 255, 255, 0.22);
-            color: #ffffff;
-            font-size: 0.8rem;
-            font-weight: 600;
-            padding: 0.35rem 0.85rem;
-            border-radius: 20px;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.45rem;
-        }
-        .live-pulse {
-            width: 8px;
-            height: 8px;
-            background-color: #4ade80;
-            border-radius: 50%;
-            box-shadow: 0 0 8px #4ade80;
-            display: inline-block;
-            animation: pulse-dot 2s infinite ease-in-out;
-        }
-        @keyframes pulse-dot {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.5; transform: scale(0.85); }
-        }
+    # ── Scoped Dashboard Responsive & Multi-Mode CSS ──────────────────────────
+    st.markdown("""<style>
+.dashboard-header {
+    background: linear-gradient(135deg, #092614 0%, #0d381e 50%, #175e33 100%);
+    border: 1px solid rgba(74, 222, 128, 0.32);
+    border-radius: var(--card-radius);
+    padding: 1.2rem 1.6rem;
+    margin-bottom: 1.4rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+.header-main {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    flex-wrap: wrap;
+}
+.header-icon-wrap {
+    font-size: 2.1rem;
+    line-height: 1;
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 0.45rem 0.55rem;
+    border-radius: 10px;
+}
+.header-title {
+    color: #ffffff !important;
+    font-size: clamp(1.35rem, 2.2vw, 1.95rem) !important;
+    font-weight: 800 !important;
+    margin: 0 !important;
+    letter-spacing: -0.4px;
+    line-height: 1.2 !important;
+}
+.header-subtitle {
+    color: #d1fae5 !important;
+    font-size: clamp(0.8rem, 1.1vw, 0.92rem) !important;
+    margin: 0.2rem 0 0 !important;
+    font-weight: 500;
+}
+.header-badge {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.35rem 0.85rem;
+    border-radius: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+.live-pulse {
+    width: 8px;
+    height: 8px;
+    background-color: #4ade80;
+    border-radius: 50%;
+    box-shadow: 0 0 8px #4ade80;
+    display: inline-block;
+    animation: pulse-dot 2s infinite ease-in-out;
+}
+@keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.85); }
+}
 
-        .alerts-container {
-            display: flex;
-            flex-direction: column;
-            gap: 0.65rem;
-            margin-bottom: 0.5rem;
-        }
-        .alert-card {
-            border-radius: 10px;
-            padding: 0.85rem 1rem;
-            border: 1px solid var(--border-subtle);
-            background: var(--bg-surface);
-            box-shadow: var(--card-shadow);
-            transition: transform 0.2s ease, border-color 0.2s ease;
-        }
-        .alert-card:hover {
-            transform: translateY(-1px);
-            border-color: var(--border-medium);
-        }
-        .alert-card.warning {
-            background: rgba(234, 179, 8, 0.08);
-            border-color: rgba(234, 179, 8, 0.35);
-        }
-        .alert-card.success {
-            background: rgba(34, 197, 94, 0.08);
-            border-color: rgba(34, 197, 94, 0.3);
-        }
-        .alert-head {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 0.35rem;
-            font-size: 0.82rem;
-        }
-        .alert-tag {
-            font-weight: 700;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.3rem;
-        }
-        .alert-card.warning .alert-tag { color: #facc15; }
-        .alert-card.success .alert-tag { color: #4ade80; }
-        @media (prefers-color-scheme: light) {
-            .alert-card.warning .alert-tag { color: #b45309; }
-            .alert-card.success .alert-tag { color: #15803d; }
-        }
-        .alert-date {
-            color: var(--text-muted);
-            font-size: 0.78rem;
-        }
-        .alert-desc {
-            color: var(--text-primary);
-            font-size: 0.88rem;
-            margin: 0;
-            line-height: 1.4;
-        }
-        .alert-desc strong {
-            color: var(--accent-green-light);
-        }
-        @media (prefers-color-scheme: light) {
-            .alert-desc strong {
-                color: #166534;
-            }
-        }
+.alerts-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    margin-bottom: 0.5rem;
+}
+.alert-card {
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    box-shadow: var(--card-shadow);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+.alert-card:hover {
+    transform: translateY(-1px);
+    border-color: var(--border-medium);
+}
+.alert-card.warning {
+    background: rgba(234, 179, 8, 0.08);
+    border-color: rgba(234, 179, 8, 0.35);
+}
+.alert-card.success {
+    background: rgba(34, 197, 94, 0.08);
+    border-color: rgba(34, 197, 94, 0.3);
+}
+.alert-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.35rem;
+    font-size: 0.82rem;
+}
+.alert-tag {
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+.alert-card.warning .alert-tag { color: #facc15; }
+.alert-card.success .alert-tag { color: #4ade80; }
+@media (prefers-color-scheme: light) {
+    .alert-card.warning .alert-tag { color: #b45309; }
+    .alert-card.success .alert-tag { color: #15803d; }
+}
+.alert-date {
+    color: var(--text-muted);
+    font-size: 0.78rem;
+}
+.alert-desc {
+    color: var(--text-primary);
+    font-size: 0.88rem;
+    margin: 0;
+    line-height: 1.4;
+}
+.alert-desc strong {
+    color: var(--accent-green-light);
+}
+@media (prefers-color-scheme: light) {
+    .alert-desc strong {
+        color: #166534;
+    }
+}
 
-        .quick-stats-panel {
-            background: var(--bg-surface);
-            border: 1px solid var(--border-subtle);
-            border-radius: 10px;
-            padding: 0.75rem 1rem;
-            box-shadow: var(--card-shadow);
-            margin-top: 0.4rem;
-        }
-        .stat-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 0.45rem 0;
-            border-bottom: 1px solid var(--border-subtle);
-            font-size: 0.86rem;
-        }
-        .stat-row:last-child {
-            border-bottom: none;
-        }
-        .stat-row-label {
-            color: var(--text-secondary);
-            font-weight: 500;
-            display: flex;
-            align-items: center;
-            gap: 0.4rem;
-        }
-        .stat-row-value {
-            color: var(--text-primary);
-            font-weight: 700;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        }
-    </style>
-    """, unsafe_allow_html=True)
+.quick-stats-panel {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    box-shadow: var(--card-shadow);
+    margin-top: 0.4rem;
+}
+.stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: 0.86rem;
+}
+.stat-row:last-child {
+    border-bottom: none;
+}
+.stat-row-label {
+    color: var(--text-secondary);
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+.stat-row-value {
+    color: var(--text-primary);
+    font-weight: 700;
+}
+</style>""", unsafe_allow_html=True)
 
     # ── Header ────────────────────────────────────────────────────────────────
-    st.markdown("""
-    <div class="dashboard-header">
-        <div class="header-main">
-            <div class="header-icon-wrap">⚡</div>
-            <div class="header-titles">
-                <h1 class="header-title">WattWise Dashboard</h1>
-                <p class="header-subtitle">AI-Based Electricity Consumption Analyzer — Real-Time Overview</p>
-            </div>
-        </div>
-        <div class="header-badge">
-            <span class="live-pulse"></span> System Active
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
+    st.markdown("""<div class="dashboard-header">
+<div class="header-main">
+<div class="header-icon-wrap">⚡</div>
+<div class="header-titles">
+<h1 class="header-title">WattWise Dashboard</h1>
+<p class="header-subtitle">AI-Based Electricity Consumption Analyzer — Real-Time Overview</p>
+</div>
+</div>
+<div class="header-badge"><span class="live-pulse"></span> System Active</div>
+</div>""", unsafe_allow_html=True)
 
     # ── Load data ─────────────────────────────────────────────────────────────
     df = db.get_all_consumption()
@@ -216,7 +212,7 @@ def render_dashboard():
         st.info(
             "📭 **No consumption data found.** "
             "Go to **Add Consumption Data** to enter records, "
-            "or use **Reports → Load Sample Data** for a quick demo.",
+            "or use **Reports & Data → Load Sample Data** for an instant demo.",
             icon="💡"
         )
         return
@@ -230,7 +226,7 @@ def render_dashboard():
     pred_result = get_prediction(df)
     anomaly_result = detect_anomalies(df)
 
-    # ── Row 1: Core KPI Cards (Responsive Multi-Line Flex/Grid) ────────────────
+    # ── Row 1: Core KPI Cards (Responsive Multi-Line Grid) ─────────────────────
     c1, c2, c3, c4 = st.columns(4)
     with c1:
         _kpi_card(
@@ -255,23 +251,20 @@ def render_dashboard():
             icon="📊"
         )
     with c4:
-        if pred_result["predicted_kwh"] is not None:
+        if pred_result["status"] == "ok" and pred_result["predicted_kwh"] is not None:
             _kpi_card(
                 f"Predicted ({pred_result['next_period']})",
                 f"{pred_result['predicted_kwh']:,.1f} kWh",
                 icon="🔮"
             )
         else:
-            _kpi_card("ML Prediction", "Need more data", icon="🔮")
+            _kpi_card("ML Prediction", "Calibrating", icon="🔮")
 
-    st.markdown("---")
+    st.markdown("<div style='height: 0.6rem;'></div>", unsafe_allow_html=True)
 
     # ── Row 2: Charts Grid (Left) & Side Panel Components (Right) ──────────────
     col_charts, col_side = st.columns([7, 5])
 
-    # ══════════════════════════════════════════════════════════════════════════
-    # Left Column: Charts Grid (Consumption Trend + Monthly Consumption)
-    # ══════════════════════════════════════════════════════════════════════════
     with col_charts:
         # Chart 1: Consumption Trend
         st.subheader("📈 Consumption Trend")
@@ -377,42 +370,38 @@ def render_dashboard():
         else:
             st.info("No monthly data available yet.")
 
-    # ══════════════════════════════════════════════════════════════════════════
-    # Right Column: Side Panel Components (Alerts + Category + Quick Stats)
-    # ══════════════════════════════════════════════════════════════════════════
     with col_side:
         # Side Component 1: Alerts Card
         st.subheader("🚨 Consumption Alerts")
         if not anomalies.empty:
-            alerts_html = '<div class="alerts-container">'
+            alerts_items = []
             for _, row in anomalies.iterrows():
-                alerts_html += f"""
-                <div class="alert-card warning">
-                    <div class="alert-head">
-                        <span class="alert-tag">⚠️ UNUSUAL USAGE</span>
-                        <span class="alert-date">{pd.to_datetime(row['date']).strftime('%d %b %Y')}</span>
-                    </div>
-                    <p class="alert-desc">
-                        Recorded <strong>{row['kwh']:.1f} kWh</strong> ({row['deviation_pct']:.0f}% above 5-period rolling average).
-                    </p>
-                </div>
-                """
-            alerts_html += '</div>'
+                alerts_items.append(
+                    f'<div class="alert-card warning">'
+                    f'<div class="alert-head">'
+                    f'<span class="alert-tag">⚠️ UNUSUAL USAGE</span>'
+                    f'<span class="alert-date">{pd.to_datetime(row["date"]).strftime("%d %b %Y")}</span>'
+                    f'</div>'
+                    f'<p class="alert-desc">'
+                    f'Recorded <strong>{row["kwh"]:.1f} kWh</strong> ({row["deviation_pct"]:.0f}% above 5-period rolling average).'
+                    f'</p>'
+                    f'</div>'
+                )
+            alerts_html = f'<div class="alerts-container">{"".join(alerts_items)}</div>'
             st.markdown(alerts_html, unsafe_allow_html=True)
         else:
-            st.markdown("""
-            <div class="alerts-container">
-                <div class="alert-card success">
-                    <div class="alert-head">
-                        <span class="alert-tag">✅ CONSUMPTION NORMAL</span>
-                        <span class="alert-date">Current Cycle</span>
-                    </div>
-                    <p class="alert-desc">
-                        No unusual electricity consumption spikes detected.
-                    </p>
-                </div>
-            </div>
-            """, unsafe_allow_html=True)
+            normal_html = (
+                '<div class="alerts-container">'
+                '<div class="alert-card success">'
+                '<div class="alert-head">'
+                '<span class="alert-tag">✅ CONSUMPTION NORMAL</span>'
+                '<span class="alert-date">Current Cycle</span>'
+                '</div>'
+                '<p class="alert-desc">No unusual electricity consumption spikes detected.</p>'
+                '</div>'
+                '</div>'
+            )
+            st.markdown(normal_html, unsafe_allow_html=True)
 
         # Side Component 2: Category Breakdown Donut Chart
         st.subheader("🏷️ Category Breakdown")
@@ -455,42 +444,41 @@ def render_dashboard():
 
         # Side Component 3: Quick Stats Data Table
         st.subheader("📋 Quick Stats")
-        stats_html = f"""
-        <div class="quick-stats-panel">
-            <div class="stat-row">
-                <span class="stat-row-label">📁 Records Logged</span>
-                <span class="stat-row-value">{kpi['record_count']}</span>
-            </div>
-            <div class="stat-row">
-                <span class="stat-row-label">🗓️ Months Tracked</span>
-                <span class="stat-row-value">{kpi['months_covered']}</span>
-            </div>
-            <div class="stat-row">
-                <span class="stat-row-label">⚡ Avg Monthly Usage</span>
-                <span class="stat-row-value">{kpi['avg_monthly_kwh']:.1f} kWh</span>
-            </div>
-            <div class="stat-row">
-                <span class="stat-row-label">🔺 Highest Record</span>
-                <span class="stat-row-value">{df['kwh'].max():.1f} kWh</span>
-            </div>
-            <div class="stat-row">
-                <span class="stat-row-label">🔻 Lowest Record</span>
-                <span class="stat-row-value">{df['kwh'].min():.1f} kWh</span>
-            </div>
-        </div>
-        """
+        stats_html = (
+            f'<div class="quick-stats-panel">'
+            f'<div class="stat-row">'
+            f'<span class="stat-row-label">📁 Records Logged</span>'
+            f'<span class="stat-row-value">{kpi["record_count"]}</span>'
+            f'</div>'
+            f'<div class="stat-row">'
+            f'<span class="stat-row-label">🗓️ Months Tracked</span>'
+            f'<span class="stat-row-value">{kpi["months_covered"]}</span>'
+            f'</div>'
+            f'<div class="stat-row">'
+            f'<span class="stat-row-label">⚡ Avg Monthly Usage</span>'
+            f'<span class="stat-row-value">{kpi["avg_monthly_kwh"]:.1f} kWh</span>'
+            f'</div>'
+            f'<div class="stat-row">'
+            f'<span class="stat-row-label">🔺 Highest Record</span>'
+            f'<span class="stat-row-value">{df["kwh"].max():.1f} kWh</span>'
+            f'</div>'
+            f'<div class="stat-row">'
+            f'<span class="stat-row-label">🔻 Lowest Record</span>'
+            f'<span class="stat-row-value">{df["kwh"].min():.1f} kWh</span>'
+            f'</div>'
+            f'</div>'
+        )
         st.markdown(stats_html, unsafe_allow_html=True)
 
     # ── Row 3: Appliance Breakdown (Full Viewport Width) ──────────────────────
     if not appliance_df.empty:
-        st.markdown("---")
+        st.markdown("<div style='height: 0.6rem;'></div>", unsafe_allow_html=True)
         st.subheader("🔌 Appliance Energy Overview")
         from bill_calculator import enrich_appliances_with_energy
         avg_tariff = df["tariff"].mean() if not df.empty else 6.5
         enriched = enrich_appliances_with_energy(appliance_df, tariff=avg_tariff)
         top_appliances = enriched.nlargest(10, "monthly_kwh")
 
-        # Sample gradient colors so all bars (including 10th) render cleanly
         bar_colors = (
             px.colors.sample_colorscale("Greens_r", [i / max(len(top_appliances) - 1, 1) for i in range(len(top_appliances))])
             if len(top_appliances) > 1
