@@ -128,11 +128,12 @@ def render_about():
 .ww-anim-c3 { animation: wwFadeInUp 0.32s cubic-bezier(0.16, 1, 0.3, 1) 0.16s both; }
 .ww-anim-c4 { animation: wwFadeInUp 0.32s cubic-bezier(0.16, 1, 0.3, 1) 0.21s both; }
 .ww-anim-sec1 { animation: wwFadeInUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) 0.24s both; }
-.ww-anim-sec2 { animation: wwFadeInUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) 0.30s both; }
+.ww-anim-cs { animation: wwFadeInUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) 0.28s both; }
+.ww-anim-sec2 { animation: wwFadeInUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) 0.32s both; }
 
 @media (prefers-reduced-motion: reduce) {
     .ww-anim-hero, .ww-anim-c1, .ww-anim-c2, .ww-anim-c3, .ww-anim-c4,
-    .ww-anim-sec1, .ww-anim-sec2, .ww-live-pulse {
+    .ww-anim-sec1, .ww-anim-cs, .ww-anim-sec2, .ww-live-pulse, .ww-badge-coming-soon {
         animation: none !important;
         transition: none !important;
         transform: none !important;
@@ -391,6 +392,148 @@ def render_about():
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
+   4b. Coming Soon Section & Interactive Feature Cards
+   ══════════════════════════════════════════════════════════════════════════ */
+@keyframes wwShimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+}
+
+.ww-coming-soon-box {
+    background: var(--ww-bg-card);
+    border: 1px solid var(--ww-border);
+    border-radius: 12px;
+    padding: 1.25rem 1.4rem;
+    margin-bottom: 1.25rem;
+    box-shadow: var(--ww-shadow-card);
+    position: relative;
+    overflow: hidden;
+}
+.ww-coming-soon-box::after {
+    content: '';
+    position: absolute;
+    top: -60px;
+    right: -60px;
+    width: 220px;
+    height: 220px;
+    background: radial-gradient(circle, rgba(40, 199, 111, 0.09) 0%, transparent 70%);
+    pointer-events: none;
+}
+.ww-badge-coming-soon {
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 0.22rem 0.65rem;
+    border-radius: 14px;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background: linear-gradient(90deg, rgba(40, 199, 111, 0.16) 0%, rgba(61, 229, 138, 0.38) 50%, rgba(40, 199, 111, 0.16) 100%);
+    background-size: 200% 100%;
+    animation: wwShimmer 3s infinite linear;
+    border: 1px solid var(--ww-accent-emerald);
+    color: var(--ww-accent-hover);
+    box-shadow: 0 0 10px rgba(40, 199, 111, 0.22);
+}
+.ww-cs-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.9rem;
+}
+@media (max-width: 992px) {
+    .ww-cs-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 600px) {
+    .ww-cs-grid { grid-template-columns: 1fr; }
+}
+.ww-cs-card {
+    background: var(--ww-bg-card-elevated);
+    border: 1px solid var(--ww-border);
+    border-radius: 9px;
+    padding: 1.05rem 1.15rem;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: var(--ww-shadow-card);
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+                border-color 0.25s ease,
+                box-shadow 0.25s ease;
+}
+.ww-cs-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--ww-accent-emerald), transparent);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+.ww-cs-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--ww-border-hover);
+    box-shadow: 0 8px 24px rgba(40, 199, 111, 0.2);
+}
+.ww-cs-card:hover::before {
+    opacity: 1;
+}
+.ww-cs-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.65rem;
+}
+.ww-cs-icon {
+    font-size: 1.35rem;
+    line-height: 1;
+    background: rgba(40, 199, 111, 0.12);
+    border: 1px solid rgba(40, 199, 111, 0.25);
+    padding: 0.35rem 0.45rem;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.ww-cs-tag {
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 0.18rem 0.55rem;
+    border-radius: 4px;
+    background: rgba(40, 199, 111, 0.14);
+    border: 1px solid rgba(40, 199, 111, 0.32);
+    color: var(--ww-accent-emerald);
+}
+.ww-cs-title {
+    color: var(--ww-text-main);
+    font-weight: 700;
+    font-size: 0.92rem;
+    margin: 0 0 0.35rem;
+    line-height: 1.3;
+}
+.ww-cs-desc {
+    color: var(--ww-text-secondary);
+    font-size: 0.8rem;
+    line-height: 1.48;
+    margin: 0 0 0.85rem;
+    flex-grow: 1;
+}
+.ww-cs-footer {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.72rem;
+    color: var(--ww-text-muted);
+    border-top: 1px solid rgba(40, 84, 59, 0.4);
+    padding-top: 0.55rem;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
    5. Governance & Value Metadata List
    ══════════════════════════════════════════════════════════════════════════ */
 .ww-meta-list {
@@ -426,59 +569,7 @@ def render_about():
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   6. Capabilities Roadmap (Percentage-Free, Compact)
-   ══════════════════════════════════════════════════════════════════════════ */
-.ww-roadmap-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-    gap: 0.75rem;
-}
-.ww-roadmap-card {
-    background: var(--ww-bg-card-elevated);
-    border: 1px solid var(--ww-border);
-    border-radius: 8px;
-    padding: 0.85rem 1rem;
-    transition: transform 0.25s ease, border-color 0.25s ease;
-}
-.ww-roadmap-card:hover {
-    transform: translateY(-2px);
-    border-color: var(--ww-border-hover);
-}
-.ww-roadmap-badge {
-    font-size: 0.68rem;
-    font-weight: 700;
-    padding: 0.15rem 0.5rem;
-    border-radius: 4px;
-    display: inline-block;
-    margin-bottom: 0.35rem;
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
-}
-.roadmap-status-done {
-    background: rgba(40, 199, 111, 0.15);
-    color: var(--ww-accent-emerald);
-    border: 1px solid rgba(40, 199, 111, 0.35);
-}
-.roadmap-status-plan {
-    background: rgba(96, 165, 250, 0.15);
-    color: #60a5fa;
-    border: 1px solid rgba(96, 165, 250, 0.3);
-}
-.ww-roadmap-title {
-    color: var(--ww-text-main);
-    font-size: 0.86rem;
-    font-weight: 700;
-    margin-bottom: 0.25rem;
-}
-.ww-roadmap-desc {
-    color: var(--ww-text-secondary);
-    font-size: 0.77rem;
-    line-height: 1.4;
-    margin: 0;
-}
-
-/* ══════════════════════════════════════════════════════════════════════════
-   7. Platform Health Footer Bar
+   6. Platform Health Footer Bar
    ══════════════════════════════════════════════════════════════════════════ */
 .ww-health-bar {
     background: var(--ww-bg-card);
@@ -630,7 +721,107 @@ energy insights without proprietary hardware or third-party cloud subscriptions.
     st.markdown(features_html, unsafe_allow_html=True)
 
     # ══════════════════════════════════════════════════════════════════════════
-    # 4. Project Purpose & Verified Governance (2-Column Grid)
+    # 4. Coming Soon — What's Next for WattWise?
+    # ══════════════════════════════════════════════════════════════════════════
+    coming_soon_html = """<div class="ww-coming-soon-box ww-anim-cs">
+<div class="ww-section-header">
+<div>
+<h3 class="ww-section-title">🚀 Coming Soon to WattWise</h3>
+<span style="color: var(--ww-text-secondary); font-size: 0.8rem; font-weight: 500;">Smarter energy management is on the way.</span>
+</div>
+<span class="ww-badge-coming-soon">✨ COMING SOON</span>
+</div>
+<div class="ww-cs-grid">
+<div class="ww-cs-card">
+<div>
+<div class="ww-cs-head">
+<span class="ww-cs-icon">🤖</span>
+<span class="ww-cs-tag">PLANNED</span>
+</div>
+<h4 class="ww-cs-title">AI-Powered Energy Assistant</h4>
+<p class="ww-cs-desc">An intelligent conversational assistant that helps users understand their electricity bills, investigate consumption spikes, and receive personalized energy-saving advice.</p>
+</div>
+<div class="ww-cs-footer">
+<span>🚀</span>
+<span>Planned for an upcoming release</span>
+</div>
+</div>
+<div class="ww-cs-card">
+<div>
+<div class="ww-cs-head">
+<span class="ww-cs-icon">⏱️</span>
+<span class="ww-cs-tag">PLANNED</span>
+</div>
+<h4 class="ww-cs-title">Smart Appliance Scheduling</h4>
+<p class="ww-cs-desc">Optimal run-time recommendations for heavy appliances based on peak-hour tariffs, solar availability, and household usage patterns.</p>
+</div>
+<div class="ww-cs-footer">
+<span>🚀</span>
+<span>Planned for an upcoming release</span>
+</div>
+</div>
+<div class="ww-cs-card">
+<div>
+<div class="ww-cs-head">
+<span class="ww-cs-icon">☀️</span>
+<span class="ww-cs-tag">PLANNED</span>
+</div>
+<h4 class="ww-cs-title">Solar Savings & ROI Calculator</h4>
+<p class="ww-cs-desc">Interactive estimator for rooftop solar potential, payback periods, battery storage feasibility, and net-metering benefits.</p>
+</div>
+<div class="ww-cs-footer">
+<span>🚀</span>
+<span>Planned for an upcoming release</span>
+</div>
+</div>
+<div class="ww-cs-card">
+<div>
+<div class="ww-cs-head">
+<span class="ww-cs-icon">🎯</span>
+<span class="ww-cs-tag">PLANNED</span>
+</div>
+<h4 class="ww-cs-title">Personalized Energy Goals</h4>
+<p class="ww-cs-desc">Set monthly consumption or budget targets, track progress in real-time, and get automated alerts before exceeding limits.</p>
+</div>
+<div class="ww-cs-footer">
+<span>🚀</span>
+<span>Planned for an upcoming release</span>
+</div>
+</div>
+<div class="ww-cs-card">
+<div>
+<div class="ww-cs-head">
+<span class="ww-cs-icon">📈</span>
+<span class="ww-cs-tag">PLANNED</span>
+</div>
+<h4 class="ww-cs-title">Advanced Forecasting & Alerts</h4>
+<p class="ww-cs-desc">Multi-step machine learning forecasts with seasonal temperature correlation, predictive anomaly alerts, and early bill shock warnings.</p>
+</div>
+<div class="ww-cs-footer">
+<span>🚀</span>
+<span>Planned for an upcoming release</span>
+</div>
+</div>
+<div class="ww-cs-card">
+<div>
+<div class="ww-cs-head">
+<span class="ww-cs-icon">🏘️</span>
+<span class="ww-cs-tag">PLANNED</span>
+</div>
+<h4 class="ww-cs-title">Household Energy Comparison</h4>
+<p class="ww-cs-desc">Anonymous benchmarking against similar household profiles in your climate zone to see how your energy efficiency ranks.</p>
+</div>
+<div class="ww-cs-footer">
+<span>🚀</span>
+<span>Planned for an upcoming release</span>
+</div>
+</div>
+</div>
+</div>"""
+    st.markdown(coming_soon_html, unsafe_allow_html=True)
+
+    # ══════════════════════════════════════════════════════════════════════════
+    # 5. Project Purpose & Verified Governance (2-Column Grid)
     # ══════════════════════════════════════════════════════════════════════════
     col_purpose, col_gov = st.columns([3, 2])
 
@@ -702,50 +893,7 @@ WattWise transforms this opaque feedback loop into an actionable, proactive pers
 </div>"""
         st.markdown(gov_html, unsafe_allow_html=True)
 
-    st.markdown("<div style='height: 0.3rem;'></div>", unsafe_allow_html=True)
-
-    # ══════════════════════════════════════════════════════════════════════════
-    # 5. Capabilities Roadmap & Delivery Horizon (Percentage-Free)
-    # ══════════════════════════════════════════════════════════════════════════
-    roadmap_html = """<div class="ww-section-box">
-<div class="ww-section-header">
-<h3 class="ww-section-title">🗺️ Capabilities Roadmap & Delivery Horizon</h3>
-<span class="ww-section-badge">Product Lifecycle</span>
-</div>
-<div class="ww-roadmap-grid">
-<div class="ww-roadmap-card">
-<span class="ww-roadmap-badge roadmap-status-done">Completed</span>
-<div class="ww-roadmap-title">Data Ingestion & Telemetry</div>
-<p class="ww-roadmap-desc">Structured SQLite schema, robust input validation, CSV bulk upload pipeline, and full historical log management.</p>
-</div>
-<div class="ww-roadmap-card">
-<span class="ww-roadmap-badge roadmap-status-done">Completed</span>
-<div class="ww-roadmap-title">Analytics & Anomaly Filter</div>
-<p class="ww-roadmap-desc">Rolling statistical averages, period-over-period trend analysis, and Z-score spike identification algorithms.</p>
-</div>
-<div class="ww-roadmap-card">
-<span class="ww-roadmap-badge roadmap-status-done">Completed</span>
-<div class="ww-roadmap-title">Machine Learning Forecasting</div>
-<p class="ww-roadmap-desc">Regularized Ridge Regression modeling with temporal seasonality, lag attribution, and next-period prediction bounds.</p>
-</div>
-<div class="ww-roadmap-card">
-<span class="ww-roadmap-badge roadmap-status-done">Completed</span>
-<div class="ww-roadmap-title">Appliance Profiling & Simulation</div>
-<p class="ww-roadmap-desc">Granular equipment wattage tracking, progressive slab tariff simulator, and automated energy optimization rules.</p>
-</div>
-<div class="ww-roadmap-card">
-<span class="ww-roadmap-badge roadmap-status-plan">Upcoming</span>
-<div class="ww-roadmap-title">Smart Meter API Ingestion</div>
-<p class="ww-roadmap-desc">Direct automated utility smart meter API integration for live interval telemetry without manual recording.</p>
-</div>
-<div class="ww-roadmap-card">
-<span class="ww-roadmap-badge roadmap-status-plan">Upcoming</span>
-<div class="ww-roadmap-title">Solar PV & Net Metering</div>
-<p class="ww-roadmap-desc">Rooftop solar generation simulation, battery storage cycle modeling, and net metering offset calculations.</p>
-</div>
-</div>
-</div>"""
-    st.markdown(roadmap_html, unsafe_allow_html=True)
+    st.markdown("<div style='height: 0.35rem;'></div>", unsafe_allow_html=True)
 
     # ══════════════════════════════════════════════════════════════════════════
     # 6. Platform Assurance & Compliance Footer
