@@ -32,14 +32,101 @@ db.initialize_database()
 # ── Global CSS Styling ─────────────────────────────────────────────────────────
 st.markdown("""
 <style>
-    /* General page background */
-    .main .block-container {
-        padding-top: 1.5rem;
-        padding-bottom: 2rem;
-        max-width: 1200px;
+    /* ══════════════════════════════════════════════════════════════════════════
+       CSS Custom Properties: Light, Dark, and System Mode Support
+       ══════════════════════════════════════════════════════════════════════════ */
+    :root {
+        --bg-app: #0e1117;
+        --bg-surface: #151922;
+        --bg-surface-elevated: #1e2433;
+        --bg-surface-hover: #262e40;
+        --border-subtle: rgba(255, 255, 255, 0.08);
+        --border-medium: rgba(255, 255, 255, 0.16);
+        --border-strong: rgba(255, 255, 255, 0.28);
+        --text-primary: #f8fafc;
+        --text-secondary: #94a3b8;
+        --text-muted: #64748b;
+        --accent-green: #2e8b57;
+        --accent-green-light: #4ade80;
+        --accent-green-glow: rgba(74, 222, 128, 0.15);
+        --grid-line-color: rgba(255, 255, 255, 0.12);
+        --card-radius: 12px;
+        --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
     }
 
-    /* Sidebar styling */
+    /* System Light Preference */
+    @media (prefers-color-scheme: light) {
+        :root {
+            --bg-app: #f8fafc;
+            --bg-surface: #ffffff;
+            --bg-surface-elevated: #f1f5f9;
+            --bg-surface-hover: #e2e8f0;
+            --border-subtle: rgba(0, 0, 0, 0.08);
+            --border-medium: rgba(0, 0, 0, 0.16);
+            --border-strong: rgba(0, 0, 0, 0.25);
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --accent-green: #1a6b3c;
+            --accent-green-light: #16a34a;
+            --accent-green-glow: rgba(22, 163, 74, 0.12);
+            --grid-line-color: rgba(0, 0, 0, 0.08);
+            --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+        }
+    }
+
+    /* Streamlit Explicit Theme overrides */
+    [data-theme="light"], .stApp[data-test-theme="light"] {
+        --bg-app: #f8fafc;
+        --bg-surface: #ffffff;
+        --bg-surface-elevated: #f1f5f9;
+        --bg-surface-hover: #e2e8f0;
+        --border-subtle: rgba(0, 0, 0, 0.08);
+        --border-medium: rgba(0, 0, 0, 0.16);
+        --border-strong: rgba(0, 0, 0, 0.25);
+        --text-primary: #0f172a;
+        --text-secondary: #475569;
+        --text-muted: #64748b;
+        --accent-green: #1a6b3c;
+        --accent-green-light: #16a34a;
+        --accent-green-glow: rgba(22, 163, 74, 0.12);
+        --grid-line-color: rgba(0, 0, 0, 0.08);
+        --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    }
+
+    [data-theme="dark"], .stApp[data-test-theme="dark"] {
+        --bg-app: #0e1117;
+        --bg-surface: #151922;
+        --bg-surface-elevated: #1e2433;
+        --bg-surface-hover: #262e40;
+        --border-subtle: rgba(255, 255, 255, 0.08);
+        --border-medium: rgba(255, 255, 255, 0.16);
+        --border-strong: rgba(255, 255, 255, 0.28);
+        --text-primary: #f8fafc;
+        --text-secondary: #94a3b8;
+        --text-muted: #64748b;
+        --accent-green: #2e8b57;
+        --accent-green-light: #4ade80;
+        --accent-green-glow: rgba(74, 222, 128, 0.15);
+        --grid-line-color: rgba(255, 255, 255, 0.12);
+        --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    /* ══════════════════════════════════════════════════════════════════════════
+       Responsive Fluid Container & Layout Scaling
+       ══════════════════════════════════════════════════════════════════════════ */
+    .main .block-container, div[data-testid="stMainBlockContainer"] {
+        padding-top: 1.5rem !important;
+        padding-bottom: 2.5rem !important;
+        padding-left: clamp(1rem, 2.5vw, 2.5rem) !important;
+        padding-right: clamp(1rem, 2.5vw, 2.5rem) !important;
+        max-width: 1440px !important;
+        margin: 0 auto !important;
+    }
+
+    /* ══════════════════════════════════════════════════════════════════════════
+       Sidebar Styling
+       ══════════════════════════════════════════════════════════════════════════ */
     [data-testid="stSidebar"] {
         background: linear-gradient(180deg, #0d381e 0%, #134e2c 40%, #1c6b3d 100%) !important;
         border-right: 1px solid rgba(255, 255, 255, 0.08);
@@ -48,7 +135,6 @@ st.markdown("""
         color: #e8f5e9 !important;
     }
     
-    /* Modern Navigation Radio Buttons */
     [data-testid="stSidebar"] div[role="radiogroup"] {
         gap: 6px;
         display: flex;
@@ -70,11 +156,9 @@ st.markdown("""
         border-color: rgba(74, 222, 128, 0.4);
         transform: translateX(4px);
     }
-    /* Hide the radio circle icon for clean tab/button look */
     [data-testid="stSidebar"] div[role="radiogroup"] > label > div:first-child {
         display: none !important;
     }
-    /* Label text styling */
     [data-testid="stSidebar"] div[role="radiogroup"] > label div[data-testid="stMarkdownContainer"] p {
         color: #e2f1e7 !important;
         font-weight: 500 !important;
@@ -82,7 +166,6 @@ st.markdown("""
         letter-spacing: 0.2px;
         margin: 0 !important;
     }
-    /* Selected navigation item active state */
     [data-testid="stSidebar"] div[role="radiogroup"] > label:has(input:checked) {
         background: linear-gradient(90deg, rgba(46, 139, 87, 0.85) 0%, rgba(30, 110, 65, 0.95) 100%) !important;
         border: 1px solid #4ade80 !important;
@@ -93,57 +176,143 @@ st.markdown("""
         font-weight: 700 !important;
     }
 
-    /* Metric cards */
-    [data-testid="stMetricValue"] {
-        font-size: 1.6rem !important;
-        font-weight: 700 !important;
-        color: #1a6b3c !important;
+    /* ══════════════════════════════════════════════════════════════════════════
+       Metric Cards: Responsive Grid & High-Contrast Typography
+       ══════════════════════════════════════════════════════════════════════════ */
+    [data-testid="stMetric"] {
+        background: var(--bg-surface) !important;
+        border: 1px solid var(--border-subtle) !important;
+        border-radius: var(--card-radius) !important;
+        padding: 1.1rem 1.25rem !important;
+        box-shadow: var(--card-shadow) !important;
+        transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    [data-testid="stMetric"]:hover {
+        transform: translateY(-2px);
+        border-color: var(--border-medium) !important;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25) !important;
     }
     [data-testid="stMetricLabel"] {
+        color: var(--text-secondary) !important;
         font-size: 0.85rem !important;
-        color: #555 !important;
+        font-weight: 600 !important;
+        letter-spacing: 0.2px;
+    }
+    [data-testid="stMetricLabel"] * {
+        color: var(--text-secondary) !important;
+    }
+    [data-testid="stMetricValue"] {
+        font-size: clamp(1.4rem, 2vw, 1.85rem) !important;
+        font-weight: 700 !important;
+        color: var(--accent-green-light) !important;
+        margin-top: 0.2rem;
+    }
+    [data-testid="stMetricValue"] * {
+        color: var(--accent-green-light) !important;
+    }
+    [data-testid="stMetricDelta"] {
+        font-weight: 600 !important;
     }
 
-    /* Tab styling */
+    /* Adaptive Grid wrapping for Metric row on smaller viewports */
+    @media (max-width: 900px) {
+        [data-testid="stHorizontalBlock"]:has([data-testid="stMetric"]) {
+            display: grid !important;
+            grid-template-columns: repeat(2, 1fr) !important;
+            gap: 0.85rem !important;
+        }
+        [data-testid="stHorizontalBlock"]:has([data-testid="stMetric"]) > [data-testid="column"] {
+            width: 100% !important;
+        }
+    }
+    @media (max-width: 520px) {
+        [data-testid="stHorizontalBlock"]:has([data-testid="stMetric"]) {
+            display: grid !important;
+            grid-template-columns: 1fr !important;
+            gap: 0.75rem !important;
+        }
+    }
+
+    /* ══════════════════════════════════════════════════════════════════════════
+       Plotly Chart SVG Elements Contrast & Readability
+       ══════════════════════════════════════════════════════════════════════════ */
+    .stPlotlyChart {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--card-radius);
+        padding: 0.6rem 0.6rem 0.2rem;
+        box-shadow: var(--card-shadow);
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .stPlotlyChart:hover {
+        border-color: var(--border-medium);
+    }
+    .js-plotly-plot .plotly text {
+        fill: var(--text-primary) !important;
+    }
+    .js-plotly-plot .plotly .xtick text,
+    .js-plotly-plot .plotly .ytick text {
+        fill: var(--text-secondary) !important;
+    }
+    .js-plotly-plot .plotly .gtitle,
+    .js-plotly-plot .plotly .xtitle,
+    .js-plotly-plot .plotly .ytitle {
+        fill: var(--text-primary) !important;
+        font-weight: 600 !important;
+    }
+    .js-plotly-plot .plotly .legendtext {
+        fill: var(--text-primary) !important;
+    }
+    .js-plotly-plot .plotly .gridlayer path {
+        stroke: var(--grid-line-color) !important;
+    }
+    .js-plotly-plot .plotly .zerolinelayer path {
+        stroke: var(--border-medium) !important;
+    }
+
+    /* ══════════════════════════════════════════════════════════════════════════
+       Tab, Button, & Form Styling
+       ══════════════════════════════════════════════════════════════════════════ */
     .stTabs [data-baseweb="tab"] {
         font-weight: 500;
+        color: var(--text-secondary);
     }
     .stTabs [aria-selected="true"] {
-        color: #2e8b57 !important;
-        border-bottom-color: #2e8b57 !important;
+        color: var(--accent-green-light) !important;
+        border-bottom-color: var(--accent-green-light) !important;
     }
 
-    /* Button styling */
     .stButton > button[kind="primary"] {
-        background-color: #2e8b57;
-        border-color: #2e8b57;
+        background-color: var(--accent-green);
+        border-color: var(--accent-green);
         color: white;
         font-weight: 600;
         border-radius: 8px;
+        transition: all 0.2s ease;
     }
     .stButton > button[kind="primary"]:hover {
         background-color: #1a6b3c;
         border-color: #1a6b3c;
+        transform: translateY(-1px);
     }
 
-    /* DataFrame styling */
     .stDataFrame {
         border-radius: 8px;
         overflow: hidden;
+        border: 1px solid var(--border-subtle);
     }
 
-    /* Alert/success box borders */
     .stSuccess, .stInfo, .stWarning, .stError {
         border-radius: 8px;
     }
 
-    /* Form container */
     .stForm {
         border-radius: 12px;
         padding: 1rem;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
     }
 
-    /* Hide Streamlit default header */
     header[data-testid="stHeader"] {
         background: rgba(0,0,0,0);
     }
