@@ -228,7 +228,6 @@ def render_reports():
         # Show sample data preview
         st.markdown("#### 🔬 What Sample Data Looks Like")
         preview = sd.generate_sample_consumption(n_months=5)
-        import pandas as pd
         preview_df = pd.DataFrame(preview)
         st.dataframe(preview_df, use_container_width=True, hide_index=True)
         st.caption("ℹ️ Above is a preview of the synthetic data (first 5 months shown).")

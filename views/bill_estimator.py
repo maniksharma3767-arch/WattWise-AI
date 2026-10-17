@@ -5,6 +5,7 @@ Calculates estimated electricity bills with flat rate and slab methods.
 
 import streamlit as st
 import plotly.graph_objects as go
+import pandas as pd
 import sys
 import os
 
@@ -166,7 +167,6 @@ def render_bill_estimator():
                 # Slab breakdown table
                 st.markdown("#### 📊 Slab Breakdown")
                 if result["slab_details"]:
-                    import pandas as pd
                     slab_df = pd.DataFrame(result["slab_details"])
                     slab_df.columns = ["Slab Range", "Units Used", "Rate (₹/kWh)", "Cost (₹)"]
                     st.dataframe(slab_df, use_container_width=True, hide_index=True)
@@ -192,7 +192,6 @@ def render_bill_estimator():
     st.subheader("📜 Historical Bill Estimates from Your Data")
     df = db.get_all_consumption()
     if not df.empty:
-        import pandas as pd
         df["date"] = pd.to_datetime(df["date"])
         df["estimated_bill"] = (df["kwh"] * df["tariff"]).round(2)
         df = df.sort_values("date", ascending=False)
