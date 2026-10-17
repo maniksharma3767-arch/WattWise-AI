@@ -365,34 +365,58 @@ with st.sidebar:
         label_visibility="collapsed",
     )
 
-    # Quick stats in sidebar
-    st.markdown("<hr style='border-color:#ffffff33; margin:0.8rem 0;'/>", unsafe_allow_html=True)
+    # ── Sidebar Project Insights Card ──────────────────────────────────────────
+    st.markdown("<hr style='border-color: rgba(255, 255, 255, 0.12); margin: 0.8rem 0 0.6rem;'/>", unsafe_allow_html=True)
     df_quick = db.get_all_consumption()
     if not df_quick.empty:
-        import pandas as pd
-        df_quick["date"] = pd.to_datetime(df_quick["date"])
         total_kwh = df_quick["kwh"].sum()
         total_bill = (df_quick["kwh"] * df_quick["tariff"]).sum()
-        st.markdown(f"""
-        <div style='font-size:0.8rem; color:#c8f0d8; padding:0.5rem;'>
-            <div>📊 <b>{len(df_quick)}</b> records</div>
-            <div>⚡ <b>{total_kwh:.0f}</b> kWh total</div>
-            <div>💰 <b>₹{total_bill:,.0f}</b> est. total</div>
-        </div>
-        """, unsafe_allow_html=True)
+        log_count = len(df_quick)
     else:
-        st.markdown("""
-        <div style='font-size:0.8rem; color:#a8ddb5; padding:0.5rem;'>
-            📭 No data yet.<br/>
-            Load sample data to explore!
-        </div>
-        """, unsafe_allow_html=True)
+        total_kwh = 0.0
+        total_bill = 0.0
+        log_count = 0
 
-    st.markdown("<hr style='border-color:#ffffff33; margin:0.8rem 0;'/>", unsafe_allow_html=True)
+    st.markdown(f"""
+    <div style='background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12);
+                border-radius: 10px; padding: 0.75rem 0.85rem; margin-top: 0.3rem;'>
+        <div style='display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;'>
+            <div style='display: flex; align-items: center; gap: 0.35rem;'>
+                <span style='width: 7px; height: 7px; background-color: #4ade80; border-radius: 50%;
+                             display: inline-block; box-shadow: 0 0 6px #4ade80;'></span>
+                <span style='color: #ffffff; font-weight: 700; font-size: 0.78rem; letter-spacing: 0.2px;'>
+                    Project Insights
+                </span>
+            </div>
+            <span style='background: rgba(74, 222, 128, 0.2); color: #4ade80; font-size: 0.68rem;
+                         font-weight: 600; padding: 0.12rem 0.45rem; border-radius: 10px;
+                         border: 1px solid rgba(74, 222, 128, 0.35);'>
+                v1.0 Live
+            </span>
+        </div>
+        <div style='display: flex; justify-content: space-between; font-size: 0.75rem; margin-bottom: 0.25rem;'>
+            <span style='color: #a8ddb5;'>Project Owner</span>
+            <span style='color: #ffffff; font-weight: 600;'>Manik Sharma</span>
+        </div>
+        <div style='display: flex; justify-content: space-between; font-size: 0.75rem; margin-bottom: 0.25rem;'>
+            <span style='color: #a8ddb5;'>Milestone</span>
+            <span style='color: #4ade80; font-weight: 600;'>100% Delivered</span>
+        </div>
+        <div style='height: 4px; background: rgba(255, 255, 255, 0.12); border-radius: 3px;
+                    overflow: hidden; margin: 0.35rem 0 0.45rem;'>
+            <div style='height: 100%; width: 100%; background: linear-gradient(90deg, #2e8b57, #4ade80);'></div>
+        </div>
+        <div style='display: flex; justify-content: space-between; font-size: 0.72rem; color: #d1fae5;
+                    border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 0.35rem;'>
+            <span>📊 {log_count} reading(s)</span>
+            <span>⚡ {total_kwh:,.0f} kWh</span>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
     st.markdown("""
-    <div style='font-size:0.7rem; color:#88bb99; text-align:center; padding-bottom:0.5rem;'>
-        MDC Project · Python + Streamlit<br/>
-        Data stored locally in SQLite
+    <div style='font-size: 0.7rem; color: #88bb99; text-align: center; padding: 0.5rem 0 0.2rem;'>
+        MDC Capstone · Autonomous Energy Intelligence
     </div>
     """, unsafe_allow_html=True)
 
