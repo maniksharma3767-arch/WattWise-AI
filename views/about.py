@@ -1,7 +1,7 @@
 """
-pages/about.py — WattWise Project Overview & Insights Interface
-Executive dashboard providing project vision, operational telemetry,
-feature capabilities, delivery milestones, and governance metadata.
+views/about.py — WattWise Project Overview & Insights Interface
+Executive SaaS product overview presenting project purpose, operational telemetry,
+core capabilities, delivery roadmap, and governance metadata.
 """
 
 import streamlit as st
@@ -28,27 +28,118 @@ def render_about():
         record_count = kpi["record_count"]
         latest_date = df["date"].max().strftime("%d %b %Y")
         earliest_date = df["date"].min().strftime("%b %Y")
+        has_data = True
     else:
         total_kwh = 0.0
         total_bill = 0.0
         months_count = 0
         record_count = 0
-        latest_date = "Awaiting first log"
+        latest_date = "No readings logged yet"
         earliest_date = "N/A"
+        has_data = False
 
     appliance_count = len(appliance_df)
 
-    # ── Scoped Styling for Project Insights Interface ─────────────────────────
+    # ── Scoped Styling & Smooth Entrance Animations ───────────────────────────
     st.markdown("""
     <style>
-        /* Hero Banner */
+        /* ══════════════════════════════════════════════════════════════════════
+           Keyframe Animations & Fluid Motion
+           ══════════════════════════════════════════════════════════════════════ */
+        @keyframes fadeInSlideUp {
+            0% {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.45;
+                transform: scale(0.85);
+            }
+        }
+
+        /* Entrance Animation Utilities */
+        .anim-hero {
+            animation: fadeInSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.02s both;
+        }
+        .anim-card-1 {
+            animation: fadeInSlideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both;
+        }
+        .anim-card-2 {
+            animation: fadeInSlideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.16s both;
+        }
+        .anim-card-3 {
+            animation: fadeInSlideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.24s both;
+        }
+        .anim-card-4 {
+            animation: fadeInSlideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.32s both;
+        }
+        .anim-section-1 {
+            animation: fadeInSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.28s both;
+        }
+        .anim-section-2 {
+            animation: fadeInSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.36s both;
+        }
+        .anim-section-3 {
+            animation: fadeInSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.44s both;
+        }
+        .anim-section-4 {
+            animation: fadeInSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.52s both;
+        }
+
+        /* Respect Accessibility & Reduced Motion Preferences */
+        @media (prefers-reduced-motion: reduce) {
+            .anim-hero,
+            .anim-card-1,
+            .anim-card-2,
+            .anim-card-3,
+            .anim-card-4,
+            .anim-section-1,
+            .anim-section-2,
+            .anim-section-3,
+            .anim-section-4,
+            .interactive-card {
+                animation: none !important;
+                transition: none !important;
+                transform: none !important;
+            }
+            .pulse-dot {
+                animation: none !important;
+            }
+        }
+
+        /* ══════════════════════════════════════════════════════════════════════
+           Hero Section Styling
+           ══════════════════════════════════════════════════════════════════════ */
         .project-hero {
-            background: linear-gradient(135deg, #0d381e 0%, #155730 45%, #237844 100%);
-            border: 1px solid rgba(74, 222, 128, 0.3);
+            background: linear-gradient(135deg, #0a2916 0%, #0f4625 45%, #1b6338 100%);
+            border: 1px solid rgba(74, 222, 128, 0.32);
             border-radius: var(--card-radius);
-            padding: 1.5rem 1.8rem;
+            padding: 1.6rem 1.9rem;
             margin-bottom: 1.5rem;
-            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 10px 32px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        .project-hero::after {
+            content: "";
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle, rgba(74, 222, 128, 0.12) 0%, transparent 70%);
+            pointer-events: none;
         }
         .hero-top-row {
             display: flex;
@@ -56,118 +147,156 @@ def render_about():
             justify-content: space-between;
             flex-wrap: wrap;
             gap: 1rem;
-            margin-bottom: 0.6rem;
+            margin-bottom: 0.75rem;
         }
         .hero-brand {
             display: flex;
             align-items: center;
-            gap: 0.9rem;
+            gap: 1rem;
         }
         .hero-icon {
-            font-size: 2.4rem;
-            background: rgba(255, 255, 255, 0.15);
-            padding: 0.5rem;
+            font-size: 2.2rem;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            padding: 0.5rem 0.65rem;
             border-radius: 12px;
             line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
         }
         .hero-title-group h1 {
             color: #ffffff !important;
-            font-size: clamp(1.5rem, 2.4vw, 2.1rem) !important;
+            font-size: clamp(1.45rem, 2.3vw, 2.1rem) !important;
             font-weight: 800 !important;
             margin: 0 !important;
-            letter-spacing: -0.5px;
+            letter-spacing: -0.4px;
+            line-height: 1.2 !important;
         }
         .hero-title-group p {
             color: #d1fae5 !important;
-            font-size: clamp(0.85rem, 1.2vw, 1rem) !important;
-            margin: 0.2rem 0 0 !important;
+            font-size: clamp(0.85rem, 1.15vw, 0.98rem) !important;
+            margin: 0.25rem 0 0 !important;
             font-weight: 500;
         }
         .hero-badges {
             display: flex;
-            gap: 0.5rem;
+            gap: 0.6rem;
             flex-wrap: wrap;
+            align-items: center;
         }
         .hero-badge {
             font-size: 0.78rem;
             font-weight: 600;
-            padding: 0.35rem 0.8rem;
+            padding: 0.38rem 0.85rem;
             border-radius: 20px;
             display: inline-flex;
             align-items: center;
-            gap: 0.4rem;
+            gap: 0.45rem;
+            transition: all 0.2s ease;
         }
         .hero-badge.status {
-            background: rgba(74, 222, 128, 0.18);
+            background: rgba(74, 222, 128, 0.16);
             border: 1px solid #4ade80;
             color: #4ade80;
+            box-shadow: 0 0 10px rgba(74, 222, 128, 0.18);
         }
-        .hero-badge.phase {
+        .hero-badge.ai {
             background: rgba(255, 255, 255, 0.12);
-            border: 1px solid rgba(255, 255, 255, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.28);
             color: #ffffff;
+        }
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background: #4ade80;
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 8px #4ade80;
+            animation: pulseGlow 2s infinite ease-in-out;
         }
         .hero-description {
             color: #e2f1e7 !important;
-            font-size: 0.95rem !important;
-            line-height: 1.55 !important;
-            margin: 0.8rem 0 0 !important;
-            max-width: 950px;
+            font-size: 0.94rem !important;
+            line-height: 1.6 !important;
+            margin: 0.65rem 0 0 !important;
+            max-width: 980px;
         }
 
-        /* Insights Cards Grid */
-        .insights-grid {
+        /* ══════════════════════════════════════════════════════════════════════
+           4 Project Overview KPI Cards
+           ══════════════════════════════════════════════════════════════════════ */
+        .overview-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
             gap: 1rem;
             margin-bottom: 1.5rem;
         }
-        .insight-card {
+        .overview-card {
             background: var(--bg-surface);
             border: 1px solid var(--border-subtle);
             border-radius: var(--card-radius);
-            padding: 1.15rem 1.25rem;
+            padding: 1.15rem 1.3rem;
             box-shadow: var(--card-shadow);
-            transition: transform 0.2s ease, border-color 0.2s ease;
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+                        border-color 0.25s ease,
+                        box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
         }
-        .insight-card:hover {
-            transform: translateY(-2px);
-            border-color: var(--border-medium);
+        .overview-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(74, 222, 128, 0.4);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25), 0 0 12px rgba(74, 222, 128, 0.1);
         }
-        .insight-card-head {
+        .overview-head {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 0.4rem;
+            margin-bottom: 0.45rem;
         }
-        .insight-card-title {
+        .overview-title {
             color: var(--text-secondary);
-            font-size: 0.82rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        .insight-card-icon {
-            font-size: 1.2rem;
-        }
-        .insight-card-val {
-            color: var(--text-primary);
-            font-size: 1.7rem;
+            font-size: 0.8rem;
             font-weight: 700;
-            line-height: 1.2;
-            margin-bottom: 0.25rem;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
         }
-        .insight-card-sub {
+        .overview-icon {
+            font-size: 1.25rem;
+            opacity: 0.9;
+        }
+        .overview-val {
+            color: var(--text-primary);
+            font-size: clamp(1.45rem, 1.8vw, 1.85rem);
+            font-weight: 700;
+            line-height: 1.25;
+            margin-bottom: 0.3rem;
+            display: flex;
+            align-items: baseline;
+            gap: 0.35rem;
+        }
+        .overview-val-unit {
+            font-size: 0.92rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+        .overview-sub {
             color: var(--text-muted);
-            font-size: 0.78rem;
+            font-size: 0.8rem;
+            line-height: 1.35;
         }
 
-        /* Content Section Boxes */
+        /* ══════════════════════════════════════════════════════════════════════
+           Section Boxes & Interactive Containers
+           ══════════════════════════════════════════════════════════════════════ */
         .section-box {
             background: var(--bg-surface);
             border: 1px solid var(--border-subtle);
             border-radius: var(--card-radius);
-            padding: 1.4rem 1.6rem;
+            padding: 1.35rem 1.55rem;
             margin-bottom: 1.5rem;
             box-shadow: var(--card-shadow);
         }
@@ -175,13 +304,13 @@ def render_about():
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding-bottom: 0.8rem;
+            padding-bottom: 0.75rem;
             margin-bottom: 1.1rem;
             border-bottom: 1px solid var(--border-subtle);
         }
         .section-box-title {
             color: var(--text-primary);
-            font-size: 1.15rem;
+            font-size: 1.12rem;
             font-weight: 700;
             margin: 0;
             display: flex;
@@ -189,7 +318,7 @@ def render_about():
             gap: 0.5rem;
         }
         .section-box-badge {
-            font-size: 0.75rem;
+            font-size: 0.74rem;
             padding: 0.25rem 0.65rem;
             border-radius: 12px;
             background: var(--accent-green-glow);
@@ -198,40 +327,50 @@ def render_about():
             font-weight: 600;
         }
 
-        /* Pillars & Vision Items */
-        .pillar-grid {
+        /* ══════════════════════════════════════════════════════════════════════
+           Purpose & Key Benefits (6 Compact Feature Cards)
+           ══════════════════════════════════════════════════════════════════════ */
+        .benefits-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 0.85rem;
-            margin-top: 1rem;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 0.9rem;
         }
-        .pillar-item {
+        .benefit-card {
             background: var(--bg-surface-elevated);
             border: 1px solid var(--border-subtle);
             border-radius: 10px;
-            padding: 0.95rem 1.1rem;
-            transition: border-color 0.2s ease;
+            padding: 1rem 1.15rem;
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+                        border-color 0.25s ease,
+                        box-shadow 0.25s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
         }
-        .pillar-item:hover {
-            border-color: var(--border-medium);
+        .benefit-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(74, 222, 128, 0.38);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
         }
-        .pillar-item-title {
+        .benefit-card-title {
             color: var(--text-primary);
             font-weight: 700;
             font-size: 0.92rem;
-            margin-bottom: 0.3rem;
+            margin-bottom: 0.4rem;
             display: flex;
             align-items: center;
-            gap: 0.45rem;
+            gap: 0.5rem;
         }
-        .pillar-item-desc {
+        .benefit-card-desc {
             color: var(--text-secondary);
-            font-size: 0.84rem;
-            line-height: 1.45;
+            font-size: 0.83rem;
+            line-height: 1.48;
             margin: 0;
         }
 
-        /* Key Meta Rows */
+        /* ══════════════════════════════════════════════════════════════════════
+           Project Information Metadata Panel (Clean & Non-Sensitive)
+           ══════════════════════════════════════════════════════════════════════ */
         .meta-list {
             display: flex;
             flex-direction: column;
@@ -241,125 +380,98 @@ def render_about():
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 0.55rem 0.8rem;
+            padding: 0.6rem 0.85rem;
             border-radius: 8px;
             background: var(--bg-surface-elevated);
             border: 1px solid var(--border-subtle);
-            font-size: 0.88rem;
+            font-size: 0.87rem;
+            transition: border-color 0.2s ease;
+        }
+        .meta-item:hover {
+            border-color: var(--border-medium);
         }
         .meta-label {
             color: var(--text-secondary);
             font-weight: 500;
             display: flex;
             align-items: center;
-            gap: 0.4rem;
+            gap: 0.45rem;
         }
         .meta-val {
             color: var(--text-primary);
             font-weight: 700;
+            text-align: right;
         }
 
-        /* Capabilities Grid */
-        .features-grid {
+        /* ══════════════════════════════════════════════════════════════════════
+           Capabilities & Roadmap Cards (Interactive & Percentage-Free)
+           ══════════════════════════════════════════════════════════════════════ */
+        .roadmap-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-            gap: 1rem;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 0.9rem;
         }
-        .feature-card {
+        .roadmap-card {
             background: var(--bg-surface-elevated);
             border: 1px solid var(--border-subtle);
             border-radius: 10px;
-            padding: 1.1rem 1.25rem;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+            padding: 1.05rem 1.2rem;
+            position: relative;
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+                        border-color 0.25s ease,
+                        box-shadow 0.25s ease;
         }
-        .feature-card:hover {
-            transform: translateY(-2px);
-            border-color: var(--border-medium);
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+        .roadmap-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(74, 222, 128, 0.35);
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
         }
-        .feature-head {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 0.5rem;
-        }
-        .feature-name {
-            color: var(--text-primary);
-            font-size: 0.98rem;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-        .feature-badge {
+        .roadmap-status-badge {
             font-size: 0.72rem;
-            padding: 0.15rem 0.55rem;
-            border-radius: 10px;
-            background: rgba(74, 222, 128, 0.15);
-            color: #4ade80;
+            font-weight: 700;
+            padding: 0.18rem 0.55rem;
+            border-radius: 6px;
+            display: inline-block;
+            margin-bottom: 0.45rem;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        .status-completed {
+            background: rgba(74, 222, 128, 0.16);
+            color: var(--accent-green-light);
             border: 1px solid rgba(74, 222, 128, 0.35);
-            font-weight: 600;
         }
-        @media (prefers-color-scheme: light) {
-            .feature-badge {
-                color: #166534;
-                border-color: rgba(22, 101, 52, 0.35);
-            }
+        .status-planned {
+            background: rgba(96, 165, 250, 0.15);
+            color: #60a5fa;
+            border: 1px solid rgba(96, 165, 250, 0.3);
         }
-        .feature-desc {
+        .roadmap-title {
+            color: var(--text-primary);
+            font-size: 0.92rem;
+            font-weight: 700;
+            margin-bottom: 0.35rem;
+        }
+        .roadmap-desc {
             color: var(--text-secondary);
-            font-size: 0.85rem;
+            font-size: 0.81rem;
             line-height: 1.45;
             margin: 0;
         }
 
-        /* Milestones Roadmap */
-        .milestones-row {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-            gap: 0.85rem;
-        }
-        .milestone-card {
-            background: var(--bg-surface-elevated);
-            border: 1px solid var(--border-subtle);
-            border-radius: 10px;
-            padding: 1rem 1.15rem;
-            position: relative;
-        }
-        .milestone-badge {
-            font-size: 0.72rem;
-            font-weight: 700;
-            color: var(--accent-green-light);
-            display: inline-block;
-            margin-bottom: 0.4rem;
-        }
-        .milestone-title {
-            color: var(--text-primary);
-            font-size: 0.9rem;
-            font-weight: 700;
-            margin-bottom: 0.35rem;
-        }
-        .milestone-desc {
-            color: var(--text-secondary);
-            font-size: 0.8rem;
-            line-height: 1.4;
-            margin: 0;
-        }
-
-        /* System Health Footer Bar */
+        /* ══════════════════════════════════════════════════════════════════════
+           Operational Health & Platform Assurance Footer
+           ══════════════════════════════════════════════════════════════════════ */
         .health-bar {
             background: var(--bg-surface);
             border: 1px solid var(--border-subtle);
             border-radius: 10px;
-            padding: 0.85rem 1.25rem;
+            padding: 0.85rem 1.3rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
-            gap: 0.75rem;
+            gap: 0.8rem;
             font-size: 0.82rem;
         }
         .health-item {
@@ -380,134 +492,177 @@ def render_about():
     """, unsafe_allow_html=True)
 
     # ══════════════════════════════════════════════════════════════════════════
-    # 1. Executive Hero Card
+    # 1. Executive Hero Section (Animated)
     # ══════════════════════════════════════════════════════════════════════════
-    st.markdown(f"""
-    <div class="project-hero">
+    st.markdown("""
+    <div class="project-hero anim-hero">
         <div class="hero-top-row">
             <div class="hero-brand">
                 <div class="hero-icon">⚡</div>
                 <div class="hero-title-group">
                     <h1>WattWise Energy Intelligence</h1>
-                    <p>AI-Based Electricity Consumption Analyzer & Optimization Platform</p>
+                    <p>Autonomous Electricity Analytics & Consumption Optimization Platform</p>
                 </div>
             </div>
             <div class="hero-badges">
-                <span class="hero-badge status">● System Operational</span>
-                <span class="hero-badge phase">Milestone: 100% Complete</span>
+                <span class="hero-badge status">
+                    <span class="pulse-dot"></span> System Operational
+                </span>
+                <span class="hero-badge ai">
+                    <span>✨</span> AI-Powered Energy Insights
+                </span>
             </div>
         </div>
         <p class="hero-description">
-            WattWise is an automated personal electricity analytics platform designed to solve household energy opacity.
-            By combining software-based telemetry ingestion with statistical anomaly detection, Ridge Regression ML forecasting,
-            and appliance wattage attribution, WattWise delivers deep energy intelligence without demanding physical hardware or cloud subscriptions.
+            WattWise is an intelligent energy analytics platform designed to solve household electricity opacity.
+            By combining software-based telemetry ingestion with statistical anomaly detection, Ridge Regression machine learning forecasting,
+            and granular appliance wattage attribution, WattWise delivers actionable, real-time energy insights without requiring proprietary hardware or cloud subscriptions.
         </p>
     </div>
     """, unsafe_allow_html=True)
 
     # ══════════════════════════════════════════════════════════════════════════
-    # 2. Executive Telemetry Overview (Live Statistics)
+    # 2. Four Project Overview Cards (Staggered Entrance Animation)
     # ══════════════════════════════════════════════════════════════════════════
+    if has_data:
+        insights_val = f"{total_kwh:,.1f}"
+        insights_unit = "kWh"
+        insights_sub = f"{record_count} reading(s) across {months_count} month(s) (₹{total_bill:,.0f} tracked)"
+    else:
+        insights_val = "0.0"
+        insights_unit = "kWh"
+        insights_sub = "Awaiting first consumption record"
+
+    if appliance_count > 0:
+        appliances_val = str(appliance_count)
+        appliances_sub = f"{appliance_count} active device profile(s) modeled"
+    else:
+        appliances_val = "0"
+        appliances_sub = "No household appliances modeled yet"
+
     st.markdown(f"""
-    <div class="insights-grid">
-        <div class="insight-card">
-            <div class="insight-card-head">
-                <span class="insight-card-title">Project Status</span>
-                <span class="insight-card-icon">🎯</span>
+    <div class="overview-grid">
+        <!-- 1. System Status -->
+        <div class="overview-card anim-card-1">
+            <div class="overview-head">
+                <span class="overview-title">System Status</span>
+                <span class="overview-icon">🟢</span>
             </div>
-            <div class="insight-card-val" style="color: #4ade80;">100%</div>
-            <div class="insight-card-sub">All 8 core modules deployed & active</div>
+            <div class="overview-val" style="color: var(--accent-green-light);">
+                Operational
+            </div>
+            <div class="overview-sub">All 6 analytical engines running normally</div>
         </div>
-        <div class="insight-card">
-            <div class="insight-card-head">
-                <span class="insight-card-title">Logged Energy</span>
-                <span class="insight-card-icon">⚡</span>
+
+        <!-- 2. Energy Insights -->
+        <div class="overview-card anim-card-2">
+            <div class="overview-head">
+                <span class="overview-title">Energy Insights</span>
+                <span class="overview-icon">⚡</span>
             </div>
-            <div class="insight-card-val">{total_kwh:,.1f} <span style="font-size:0.95rem; font-weight:500;">kWh</span></div>
-            <div class="insight-card-sub">{record_count} total readings across {months_count} month(s)</div>
+            <div class="overview-val">
+                {insights_val} <span class="overview-val-unit">{insights_unit}</span>
+            </div>
+            <div class="overview-sub">{insights_sub}</div>
         </div>
-        <div class="insight-card">
-            <div class="insight-card-head">
-                <span class="insight-card-title">Analyzed Volume</span>
-                <span class="insight-card-icon">🧾</span>
+
+        <!-- 3. Tracked Appliances -->
+        <div class="overview-card anim-card-3">
+            <div class="overview-head">
+                <span class="overview-title">Tracked Appliances</span>
+                <span class="overview-icon">🔌</span>
             </div>
-            <div class="insight-card-val">₹{total_bill:,.0f}</div>
-            <div class="insight-card-sub">Estimated utility expenditure tracked</div>
+            <div class="overview-val">
+                {appliances_val} <span class="overview-val-unit">Units</span>
+            </div>
+            <div class="overview-sub">{appliances_sub}</div>
         </div>
-        <div class="insight-card">
-            <div class="insight-card-head">
-                <span class="insight-card-title">Device Profiling</span>
-                <span class="insight-card-icon">🔌</span>
+
+        <!-- 4. AI Analytics -->
+        <div class="overview-card anim-card-4">
+            <div class="overview-head">
+                <span class="overview-title">AI Analytics</span>
+                <span class="overview-icon">🧠</span>
             </div>
-            <div class="insight-card-val">{appliance_count} <span style="font-size:0.95rem; font-weight:500;">Units</span></div>
-            <div class="insight-card-sub">Active household appliances modeled</div>
+            <div class="overview-val" style="color: #60a5fa;">
+                Active
+            </div>
+            <div class="overview-sub">Forecasting · Anomaly Detection · Recommendations</div>
         </div>
     </div>
     """, unsafe_allow_html=True)
 
     # ══════════════════════════════════════════════════════════════════════════
-    # 3. Project Objectives & Governance Matrix (2-Column Responsive Layout)
+    # 3. Purpose & Key Benefits & Project Information (2-Column Grid)
     # ══════════════════════════════════════════════════════════════════════════
-    col_obj, col_gov = st.columns([3, 2])
+    col_purpose, col_info = st.columns([3, 2])
 
-    with col_obj:
+    with col_purpose:
         st.markdown("""
-        <div class="section-box" style="height: 100%;">
+        <div class="section-box anim-section-1" style="height: 100%;">
             <div class="section-box-header">
-                <h3 class="section-box-title">🎯 Primary Purpose & Mission</h3>
-                <span class="section-box-badge">Strategic Goals</span>
+                <h3 class="section-box-title">🎯 Purpose & Key Benefits</h3>
+                <span class="section-box-badge">Value Pillars</span>
             </div>
-            <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.5; margin-bottom: 0.8rem;">
-                Electricity consumers routinely face unexpected billing spikes because utility meters only report aggregate end-of-month totals.
-                WattWise transforms this opaque feedback loop into an actionable, predictive personal intelligence dashboard.
+            <p style="color: var(--text-secondary); font-size: 0.88rem; line-height: 1.5; margin-bottom: 0.95rem;">
+                Electricity consumers routinely encounter unexpected utility spikes because traditional meters only report aggregate end-of-month totals.
+                WattWise transforms this opaque feedback loop into an actionable, proactive personal intelligence dashboard.
             </p>
-            <div class="pillar-grid">
-                <div class="pillar-item">
-                    <div class="pillar-item-title">🔍 Transparent Telemetry</div>
-                    <p class="pillar-item-desc">Break down consumption by month, category, and appliance to identify baseline versus peak energy drains.</p>
+            <div class="benefits-grid">
+                <div class="benefit-card">
+                    <div class="benefit-card-title">📊 Smart Energy Monitoring</div>
+                    <p class="benefit-card-desc">Tracks historical and real-time electricity usage with period-over-period delta comparisons and interactive consumption trends.</p>
                 </div>
-                <div class="pillar-item">
-                    <div class="pillar-item-title">🔮 Predictive Foresight</div>
-                    <p class="pillar-item-desc">Forecast next-period consumption using machine learning to prevent tariff tier penalties before they occur.</p>
+                <div class="benefit-card">
+                    <div class="benefit-card-title">🧾 Electricity Bill Estimation</div>
+                    <p class="benefit-card-desc">Accurately projects monthly expenses using configurable flat-rate and progressive multi-tier slab tariffs with tax and fixed charges.</p>
                 </div>
-                <div class="pillar-item">
-                    <div class="pillar-item-title">🚨 Automated Surveillance</div>
-                    <p class="pillar-item-desc">Continuously scan logs for unusual consumption spikes using context-aware statistical rolling averages.</p>
+                <div class="benefit-card">
+                    <div class="benefit-card-title">🔮 ML Consumption Forecasting</div>
+                    <p class="benefit-card-desc">Applies Ridge Regression modeling incorporating cyclical seasonality, trend slopes, and lag features to forecast future billing cycles.</p>
                 </div>
-                <div class="pillar-item">
-                    <div class="pillar-item-title">🌱 Actionable Conservation</div>
-                    <p class="pillar-item-desc">Generate targeted, personalized recommendations that directly reduce carbon footprint and monthly expense.</p>
+                <div class="benefit-card">
+                    <div class="benefit-card-title">🚨 Abnormal Usage Detection</div>
+                    <p class="benefit-card-desc">Continuously evaluates consumption records using dynamic rolling Z-scores to alert users to sudden surges and power leaks.</p>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-card-title">💡 Energy Recommendations</div>
+                    <p class="benefit-card-desc">Generates targeted, prioritized behavioral conservation advice to directly reduce monthly bills and carbon emissions.</p>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-card-title">🔌 Appliance-Level Analysis</div>
+                    <p class="benefit-card-desc">Models individual equipment wattage, daily run-times, and duty cycles to identify the largest power-drawing devices in the home.</p>
                 </div>
             </div>
         </div>
         """, unsafe_allow_html=True)
 
-    with col_gov:
+    with col_info:
         st.markdown(f"""
-        <div class="section-box" style="height: 100%;">
+        <div class="section-box anim-section-2" style="height: 100%;">
             <div class="section-box-header">
-                <h3 class="section-box-title">📋 Project Governance & Metadata</h3>
-                <span class="section-box-badge">Verified</span>
+                <h3 class="section-box-title">📋 Project Information</h3>
+                <span class="section-box-badge">Verified System</span>
             </div>
             <div class="meta-list">
                 <div class="meta-item">
-                    <span class="meta-label">👤 Project Lead</span>
-                    <span class="meta-val">Manik Sharma</span>
+                    <span class="meta-label">🏷️ Project Category</span>
+                    <span class="meta-val">AI Energy Intelligence</span>
                 </div>
                 <div class="meta-item">
-                    <span class="meta-label">🎓 Academic Scope</span>
-                    <span class="meta-val">MDC Capstone Project</span>
+                    <span class="meta-label">🟢 Application Status</span>
+                    <span class="meta-val" style="color: var(--accent-green-light);">Production Ready</span>
                 </div>
                 <div class="meta-item">
-                    <span class="meta-label">🟢 Release Status</span>
-                    <span class="meta-val" style="color: #4ade80;">Production Ready</span>
+                    <span class="meta-label">🧩 Supported Engines</span>
+                    <span class="meta-val">6 Core Modules</span>
                 </div>
                 <div class="meta-item">
-                    <span class="meta-label">📈 Progress Metric</span>
-                    <span class="meta-val">100% Completed</span>
+                    <span class="meta-label">🔒 Data Architecture</span>
+                    <span class="meta-val">Local Private SQLite</span>
                 </div>
                 <div class="meta-item">
-                    <span class="meta-label">📅 Project Launch</span>
+                    <span class="meta-label">📅 Release Cycle</span>
                     <span class="meta-val">October 2026</span>
                 </div>
                 <div class="meta-item">
@@ -515,8 +670,8 @@ def render_about():
                     <span class="meta-val">{latest_date}</span>
                 </div>
                 <div class="meta-item">
-                    <span class="meta-label">🔒 Data Architecture</span>
-                    <span class="meta-val">Local SQLite (Private)</span>
+                    <span class="meta-label">🛡️ Security & Privacy</span>
+                    <span class="meta-val">Zero Third-Party Cloud</span>
                 </div>
             </div>
         </div>
@@ -525,115 +680,80 @@ def render_about():
     st.markdown("<div style='height: 0.5rem;'></div>", unsafe_allow_html=True)
 
     # ══════════════════════════════════════════════════════════════════════════
-    # 4. Core Feature & Capability Showcase
+    # 4. Capabilities & Delivery Roadmap (Simple, Clean, Percentage-Free)
     # ══════════════════════════════════════════════════════════════════════════
     st.markdown("""
-    <div class="section-box">
+    <div class="section-box anim-section-3">
         <div class="section-box-header">
-            <h3 class="section-box-title">✨ Key Capabilities & Module Architecture</h3>
-            <span class="section-box-badge">6 Active Engines</span>
+            <h3 class="section-box-title">🗺️ Capabilities & Product Roadmap</h3>
+            <span class="section-box-badge">Delivery Lifecycle</span>
         </div>
-        <div class="features-grid">
-            <div class="feature-card">
-                <div class="feature-head">
-                    <span class="feature-name">📊 Real-Time Analytics</span>
-                    <span class="feature-badge">Active</span>
-                </div>
-                <p class="feature-desc">Dynamic KPI calculations, rolling averages, period-over-period delta comparisons, and high-contrast responsive visualization.</p>
+        <div class="roadmap-grid">
+            <!-- Completed Milestone 1 -->
+            <div class="roadmap-card">
+                <span class="roadmap-status-badge status-completed">Completed</span>
+                <div class="roadmap-title">Data Ingestion & Telemetry</div>
+                <p class="roadmap-desc">Structured SQLite schema, robust input validation, CSV bulk upload pipeline, and full historical log management.</p>
             </div>
-            <div class="feature-card">
-                <div class="feature-head">
-                    <span class="feature-name">🔮 Predictive ML Forecasting</span>
-                    <span class="feature-badge">Operational</span>
-                </div>
-                <p class="feature-desc">Ridge Regression model incorporating temporal seasonality, lag features, and rolling trends to forecast subsequent cycle usage.</p>
+
+            <!-- Completed Milestone 2 -->
+            <div class="roadmap-card">
+                <span class="roadmap-status-badge status-completed">Completed</span>
+                <div class="roadmap-title">Analytics & Anomaly Filter</div>
+                <p class="roadmap-desc">Rolling statistical averages, period-over-period trend analysis, and Z-score spike identification algorithms.</p>
             </div>
-            <div class="feature-card">
-                <div class="feature-head">
-                    <span class="feature-name">🚨 Anomaly Detection Guardian</span>
-                    <span class="feature-badge">Monitoring</span>
-                </div>
-                <p class="feature-desc">Context-aware rolling Z-score statistical filter detecting unusual energy surges exceeding 2.0 standard deviations.</p>
+
+            <!-- Completed Milestone 3 -->
+            <div class="roadmap-card">
+                <span class="roadmap-status-badge status-completed">Completed</span>
+                <div class="roadmap-title">Machine Learning Forecasting</div>
+                <p class="roadmap-desc">Regularized Ridge Regression modeling with temporal seasonality, lag attribution, and next-period prediction bounds.</p>
             </div>
-            <div class="feature-card">
-                <div class="feature-head">
-                    <span class="feature-name">🧾 Tiered Slab Bill Simulator</span>
-                    <span class="feature-badge">Operational</span>
-                </div>
-                <p class="feature-desc">Dual-engine billing simulator modeling both flat-rate tariffs and progressive slab structures with fixed charge & tax adjustments.</p>
+
+            <!-- Completed Milestone 4 -->
+            <div class="roadmap-card">
+                <span class="roadmap-status-badge status-completed">Completed</span>
+                <div class="roadmap-title">Appliance Profiling & Simulation</div>
+                <p class="roadmap-desc">Granular equipment wattage tracking, progressive slab tariff simulator, and automated energy optimization rules.</p>
             </div>
-            <div class="feature-card">
-                <div class="feature-head">
-                    <span class="feature-name">🔌 Appliance Load Profiler</span>
-                    <span class="feature-badge">Active</span>
-                </div>
-                <p class="feature-desc">Granular equipment wattage tracking attributing individual device duty cycles and operational hours to overall energy spend.</p>
+
+            <!-- Planned Milestone 5 -->
+            <div class="roadmap-card">
+                <span class="roadmap-status-badge status-planned">Upcoming</span>
+                <div class="roadmap-title">Smart Meter API Ingestion</div>
+                <p class="roadmap-desc">Direct automated utility smart meter API integration for live interval telemetry without manual recording.</p>
             </div>
-            <div class="feature-card">
-                <div class="feature-head">
-                    <span class="feature-name">💡 Automated Recommendation Engine</span>
-                    <span class="feature-badge">Live</span>
-                </div>
-                <p class="feature-desc">Heuristic rule-based intelligence transforming raw consumption signals into prioritized, practical energy-saving actions.</p>
+
+            <!-- Planned Milestone 6 -->
+            <div class="roadmap-card">
+                <span class="roadmap-status-badge status-planned">Upcoming</span>
+                <div class="roadmap-title">Solar PV & Net Metering</div>
+                <p class="roadmap-desc">Rooftop solar generation simulation, battery storage cycle modeling, and net metering offset calculations.</p>
             </div>
         </div>
     </div>
     """, unsafe_allow_html=True)
 
     # ══════════════════════════════════════════════════════════════════════════
-    # 5. Project Delivery Milestones & Progress
-    # ══════════════════════════════════════════════════════════════════════════
-    st.markdown("""
-    <div class="section-box">
-        <div class="section-box-header">
-            <h3 class="section-box-title">🚩 Project Milestones & Delivery Roadmap</h3>
-            <span class="section-box-badge">All Milestones Achieved</span>
-        </div>
-        <div class="milestones-row">
-            <div class="milestone-card">
-                <span class="milestone-badge">PHASE 1 · COMPLETE</span>
-                <div class="milestone-title">Ingestion & Telemetry</div>
-                <p class="milestone-desc">Local schema initialization, manual entry forms, CSV validation pipeline, and database CRUD operations.</p>
-            </div>
-            <div class="milestone-card">
-                <span class="milestone-badge">PHASE 2 · COMPLETE</span>
-                <div class="milestone-title">Analytics & Anomaly Filter</div>
-                <p class="milestone-desc">Period-over-period delta calculation, rolling Z-score spike identification, and real-time alert dispatch.</p>
-            </div>
-            <div class="milestone-card">
-                <span class="milestone-badge">PHASE 3 · COMPLETE</span>
-                <div class="milestone-title">Machine Learning Engine</div>
-                <p class="milestone-desc">Time-series feature engineering, regularized Ridge Regression training, and next-cycle kWh forecasting.</p>
-            </div>
-            <div class="milestone-card">
-                <span class="milestone-badge">PHASE 4 · COMPLETE</span>
-                <div class="milestone-title">Appliance & Conservation UX</div>
-                <p class="milestone-desc">Appliance wattage modeling, progressive slab simulation, and multi-tier energy reduction recommendations.</p>
-            </div>
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
-
-    # ══════════════════════════════════════════════════════════════════════════
-    # 6. Operational Health & Platform Assurance
+    # 5. Operational Health & Platform Assurance Footer
     # ══════════════════════════════════════════════════════════════════════════
     st.markdown(f"""
-    <div class="health-bar">
+    <div class="health-bar anim-section-4">
         <div class="health-item">
             <span class="health-dot"></span>
-            <span><strong>Database:</strong> Connected ({record_count} records)</span>
+            <span><strong>Database:</strong> Connected ({record_count} consumption records)</span>
         </div>
         <div class="health-item">
             <span class="health-dot"></span>
-            <span><strong>ML Pipeline:</strong> Calibrated & Ready</span>
+            <span><strong>ML Pipeline:</strong> Calibrated & Operational</span>
         </div>
         <div class="health-item">
             <span class="health-dot"></span>
-            <span><strong>Privacy:</strong> 100% Local (Zero Third-Party Telemetry)</span>
+            <span><strong>Privacy Assurance:</strong> 100% Local (Zero Third-Party Telemetry)</span>
         </div>
         <div class="health-item">
             <span class="health-dot"></span>
-            <span><strong>UI Mode:</strong> Adaptive Responsive Engine</span>
+            <span><strong>Interface:</strong> Adaptive Responsive Engine</span>
         </div>
     </div>
     """, unsafe_allow_html=True)
