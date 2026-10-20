@@ -16,6 +16,8 @@ import database as db
 from data_processor import compute_kpi, compute_period_change
 from prediction_model import get_prediction
 from anomaly_detector import detect_anomalies
+from ui.components import empty_state, page_header
+from ui.theme import apply_plotly_layout, chart_palette
 
 
 def _kpi_card(label: str, value: str, delta: str = "", delta_color: str = "normal",
@@ -27,184 +29,16 @@ def _kpi_card(label: str, value: str, delta: str = "", delta_color: str = "norma
 
 
 def render_dashboard():
-    # ── Scoped Dashboard Responsive & Multi-Mode CSS ──────────────────────────
-    st.markdown("""<style>
-.dashboard-header {
-    background: linear-gradient(135deg, #092614 0%, #0d381e 50%, #175e33 100%);
-    border: 1px solid rgba(74, 222, 128, 0.32);
-    border-radius: var(--card-radius);
-    padding: 1.2rem 1.6rem;
-    margin-bottom: 1.4rem;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.85rem;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-}
-.header-main {
-    display: flex;
-    align-items: center;
-    gap: 0.9rem;
-    flex-wrap: wrap;
-}
-.header-icon-wrap {
-    font-size: 2.1rem;
-    line-height: 1;
-    background: rgba(255, 255, 255, 0.15);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    padding: 0.45rem 0.55rem;
-    border-radius: 10px;
-}
-.header-title {
-    color: #ffffff !important;
-    font-size: clamp(1.35rem, 2.2vw, 1.95rem) !important;
-    font-weight: 800 !important;
-    margin: 0 !important;
-    letter-spacing: -0.4px;
-    line-height: 1.2 !important;
-}
-.header-subtitle {
-    color: #d1fae5 !important;
-    font-size: clamp(0.8rem, 1.1vw, 0.92rem) !important;
-    margin: 0.2rem 0 0 !important;
-    font-weight: 500;
-}
-.header-badge {
-    background: rgba(255, 255, 255, 0.12);
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    color: #ffffff;
-    font-size: 0.8rem;
-    font-weight: 600;
-    padding: 0.35rem 0.85rem;
-    border-radius: 20px;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-}
-.live-pulse {
-    width: 8px;
-    height: 8px;
-    background-color: #4ade80;
-    border-radius: 50%;
-    box-shadow: 0 0 8px #4ade80;
-    display: inline-block;
-    animation: pulse-dot 2s infinite ease-in-out;
-}
-@keyframes pulse-dot {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.5; transform: scale(0.85); }
-}
+    page_header(
+        "⚡",
+        "WattWise Dashboard",
+        "AI-based electricity consumption analyzer — real-time overview",
+        badge="Live analytics",
+        badge_live=True,
+    )
+    colors = chart_palette()
 
-.alerts-container {
-    display: flex;
-    flex-direction: column;
-    gap: 0.65rem;
-    margin-bottom: 0.5rem;
-}
-.alert-card {
-    border-radius: 10px;
-    padding: 0.85rem 1rem;
-    border: 1px solid var(--border-subtle);
-    background: var(--bg-surface);
-    box-shadow: var(--card-shadow);
-    transition: transform 0.2s ease, border-color 0.2s ease;
-}
-.alert-card:hover {
-    transform: translateY(-1px);
-    border-color: var(--border-medium);
-}
-.alert-card.warning {
-    background: rgba(234, 179, 8, 0.08);
-    border-color: rgba(234, 179, 8, 0.35);
-}
-.alert-card.success {
-    background: rgba(34, 197, 94, 0.08);
-    border-color: rgba(34, 197, 94, 0.3);
-}
-.alert-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 0.35rem;
-    font-size: 0.82rem;
-}
-.alert-tag {
-    font-weight: 700;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-}
-.alert-card.warning .alert-tag { color: #facc15; }
-.alert-card.success .alert-tag { color: #4ade80; }
-@media (prefers-color-scheme: light) {
-    .alert-card.warning .alert-tag { color: #b45309; }
-    .alert-card.success .alert-tag { color: #15803d; }
-}
-.alert-date {
-    color: var(--text-muted);
-    font-size: 0.78rem;
-}
-.alert-desc {
-    color: var(--text-primary);
-    font-size: 0.88rem;
-    margin: 0;
-    line-height: 1.4;
-}
-.alert-desc strong {
-    color: var(--accent-green-light);
-}
-@media (prefers-color-scheme: light) {
-    .alert-desc strong {
-        color: #166534;
-    }
-}
-
-.quick-stats-panel {
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    border-radius: 10px;
-    padding: 0.75rem 1rem;
-    box-shadow: var(--card-shadow);
-    margin-top: 0.4rem;
-}
-.stat-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 0.5rem 0;
-    border-bottom: 1px solid var(--border-subtle);
-    font-size: 0.86rem;
-}
-.stat-row:last-child {
-    border-bottom: none;
-}
-.stat-row-label {
-    color: var(--text-secondary);
-    font-weight: 500;
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-}
-.stat-row-value {
-    color: var(--text-primary);
-    font-weight: 700;
-}
-</style>""", unsafe_allow_html=True)
-
-    # ── Header ────────────────────────────────────────────────────────────────
-    st.markdown("""<div class="dashboard-header">
-<div class="header-main">
-<div class="header-icon-wrap">⚡</div>
-<div class="header-titles">
-<h1 class="header-title">WattWise Dashboard</h1>
-<p class="header-subtitle">AI-Based Electricity Consumption Analyzer — Real-Time Overview</p>
-</div>
-</div>
-<div class="header-badge"><span class="live-pulse"></span> System Active</div>
-</div>""", unsafe_allow_html=True)
-
-    # ── Load data ─────────────────────────────────────────────────────────────
+    # ── Load data ──────────────────────────────────────────────────────────────
     df = db.get_all_consumption()
     appliance_df = db.get_all_appliances()
 
@@ -220,13 +54,13 @@ def render_dashboard():
     df["date"] = pd.to_datetime(df["date"])
     df = df.sort_values("date")
 
-    # ── KPI Computation ───────────────────────────────────────────────────────
+    # ── KPI Computation ────────────────────────────────────────────────────────
     kpi = compute_kpi(df)
     pct_change = compute_period_change(df)
     pred_result = get_prediction(df)
     anomaly_result = detect_anomalies(df)
 
-    # ── Row 1: Core KPI Cards (Responsive Multi-Line Grid) ─────────────────────
+    # ── Row 1: Core KPI Cards ──────────────────────────────────────────────────
     c1, c2, c3, c4 = st.columns(4)
     with c1:
         _kpi_card(
@@ -260,9 +94,9 @@ def render_dashboard():
         else:
             _kpi_card("ML Prediction", "Calibrating", icon="🔮")
 
-    st.markdown("<div style='height: 0.6rem;'></div>", unsafe_allow_html=True)
+    st.markdown("<div style='height: 0.5rem;'></div>", unsafe_allow_html=True)
 
-    # ── Row 2: Charts Grid (Left) & Side Panel Components (Right) ──────────────
+    # ── Row 2: Charts (Left) & Side Panel (Right) ──────────────────────────────
     col_charts, col_side = st.columns([7, 5])
 
     with col_charts:
@@ -270,17 +104,15 @@ def render_dashboard():
         st.subheader("📈 Consumption Trend")
         fig = go.Figure()
 
-        # Actual consumption trace
         fig.add_trace(go.Scatter(
             x=df["date"], y=df["kwh"],
             mode="lines+markers",
             name="Actual (kWh)",
-            line=dict(color="#2e8b57", width=2.5),
-            marker=dict(size=7, color="#2e8b57"),
+            line=dict(color=colors["primary"], width=2.5),
+            marker=dict(size=7, color=colors["primary"]),
             hovertemplate="<b>%{x|%d %b %Y}</b><br>%{y:.1f} kWh<extra></extra>"
         ))
 
-        # Predicted overlay trace
         if pred_result["status"] == "ok" and not pred_result["history_df"].empty:
             hist = pred_result["history_df"]
             if "predicted_kwh" in hist.columns:
@@ -288,49 +120,29 @@ def render_dashboard():
                     x=hist["date"], y=hist["predicted_kwh"],
                     mode="lines",
                     name="Model Fit",
-                    line=dict(color="#f4a261", width=2, dash="dot"),
+                    line=dict(color=colors["accent"], width=2, dash="dot"),
                     hovertemplate="<b>Model: %{y:.1f} kWh</b><extra></extra>"
                 ))
 
-        # Anomaly markers
         anomalies = anomaly_result.get("anomalies", pd.DataFrame())
         if not anomalies.empty:
             fig.add_trace(go.Scatter(
                 x=anomalies["date"], y=anomalies["kwh"],
                 mode="markers",
                 name="⚠️ Unusual",
-                marker=dict(color="#ef4444", size=11, symbol="x"),
+                marker=dict(color=colors["danger"], size=11, symbol="x"),
                 hovertemplate="<b>⚠️ Unusual: %{y:.1f} kWh</b><extra></extra>"
             ))
 
-        fig.update_layout(
-            plot_bgcolor="rgba(0,0,0,0)",
-            paper_bgcolor="rgba(0,0,0,0)",
+        apply_plotly_layout(
+            fig,
             height=340,
-            margin=dict(l=10, r=20, t=25, b=40),
-            xaxis=dict(
-                title=dict(text="Date", font=dict(size=12, weight="bold")),
-                showgrid=True,
-                gridcolor="rgba(128, 128, 128, 0.2)",
-                tickfont=dict(size=11),
-            ),
-            yaxis=dict(
-                title=dict(text="kWh", font=dict(size=12, weight="bold")),
-                showgrid=True,
-                gridcolor="rgba(128, 128, 128, 0.2)",
-                tickfont=dict(size=11),
-            ),
-            legend=dict(
-                orientation="h",
-                yanchor="bottom",
-                y=1.02,
-                xanchor="right",
-                x=1,
-                font=dict(size=11)
-            ),
+            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
             hovermode="x unified",
+            xaxis_title="Date",
+            yaxis_title="kWh",
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
         # Chart 2: Monthly Consumption
         st.subheader("📅 Monthly Consumption")
@@ -339,7 +151,7 @@ def render_dashboard():
             fig2 = go.Figure(go.Bar(
                 x=monthly["month"],
                 y=monthly["total_kwh"],
-                marker_color="#2e8b57",
+                marker_color=colors["primary"],
                 hovertemplate="<b>%{x}</b><br>%{y:.1f} kWh<br>₹%{customdata:.0f}<extra></extra>",
                 customdata=monthly["estimated_bill"],
                 text=monthly["total_kwh"].round(0).astype(int).astype(str) + " kWh",
@@ -347,31 +159,20 @@ def render_dashboard():
                 textfont=dict(size=11, weight="bold"),
                 cliponaxis=False,
             ))
-            fig2.update_layout(
-                plot_bgcolor="rgba(0,0,0,0)",
-                paper_bgcolor="rgba(0,0,0,0)",
+            apply_plotly_layout(
+                fig2,
                 height=300,
-                margin=dict(l=10, r=20, t=20, b=55),
-                xaxis=dict(
-                    title=dict(text="Month", font=dict(size=12, weight="bold")),
-                    tickangle=-45,
-                    showgrid=False,
-                    tickfont=dict(size=11),
-                ),
-                yaxis=dict(
-                    title=dict(text="kWh", font=dict(size=12, weight="bold")),
-                    showgrid=True,
-                    gridcolor="rgba(128, 128, 128, 0.2)",
-                    tickfont=dict(size=11),
-                ),
                 showlegend=False,
+                xaxis_title="Month",
+                yaxis_title="kWh",
             )
-            st.plotly_chart(fig2, use_container_width=True)
+            fig2.update_xaxes(tickangle=-45, showgrid=False)
+            st.plotly_chart(fig2, width="stretch")
         else:
             st.info("No monthly data available yet.")
 
     with col_side:
-        # Side Component 1: Alerts Card
+        # Side Component 1: Alerts
         st.subheader("🚨 Consumption Alerts")
         if not anomalies.empty:
             alerts_items = []
@@ -403,7 +204,7 @@ def render_dashboard():
             )
             st.markdown(normal_html, unsafe_allow_html=True)
 
-        # Side Component 2: Category Breakdown Donut Chart
+        # Side Component 2: Category Breakdown Donut
         st.subheader("🏷️ Category Breakdown")
         if "category" in df.columns and df["category"].notna().any():
             cat_data = df.groupby("category")["kwh"].sum().reset_index()
@@ -413,36 +214,26 @@ def render_dashboard():
                     cat_data,
                     names="category",
                     values="kwh",
-                    color_discrete_sequence=px.colors.qualitative.Set2,
+                    color_discrete_sequence=["#635BFF", "#159F9B", "#7C73FF", "#C47810", "#4A90E2", "#A78BFA"],
                     hole=0.55,
                 )
-                fig3.update_layout(
-                    plot_bgcolor="rgba(0,0,0,0)",
-                    paper_bgcolor="rgba(0,0,0,0)",
+                apply_plotly_layout(
+                    fig3,
                     height=270,
-                    margin=dict(l=10, r=10, t=10, b=25),
-                    showlegend=True,
-                    legend=dict(
-                        orientation="h",
-                        yanchor="bottom",
-                        y=-0.22,
-                        xanchor="center",
-                        x=0.5,
-                        font=dict(size=11)
-                    ),
+                    legend=dict(orientation="h", yanchor="bottom", y=-0.22, xanchor="center", x=0.5),
                 )
                 fig3.update_traces(
                     textposition="inside",
                     textinfo="percent",
                     hovertemplate="<b>%{label}</b><br>%{value:.1f} kWh (%{percent})<extra></extra>",
                 )
-                st.plotly_chart(fig3, use_container_width=True)
+                st.plotly_chart(fig3, width="stretch")
             else:
                 st.info("No category data available.")
         else:
             st.info("No category data available.")
 
-        # Side Component 3: Quick Stats Data Table
+        # Side Component 3: Quick Stats
         st.subheader("📋 Quick Stats")
         stats_html = (
             f'<div class="quick-stats-panel">'
@@ -470,9 +261,9 @@ def render_dashboard():
         )
         st.markdown(stats_html, unsafe_allow_html=True)
 
-    # ── Row 3: Appliance Breakdown (Full Viewport Width) ──────────────────────
+    # ── Row 3: Appliance Breakdown ─────────────────────────────────────────────
     if not appliance_df.empty:
-        st.markdown("<div style='height: 0.6rem;'></div>", unsafe_allow_html=True)
+        st.markdown("<div style='height: 0.5rem;'></div>", unsafe_allow_html=True)
         st.subheader("🔌 Appliance Energy Overview")
         from bill_calculator import enrich_appliances_with_energy
         avg_tariff = df["tariff"].mean() if not df.empty else 6.5
@@ -480,9 +271,9 @@ def render_dashboard():
         top_appliances = enriched.nlargest(10, "monthly_kwh")
 
         bar_colors = (
-            px.colors.sample_colorscale("Greens_r", [i / max(len(top_appliances) - 1, 1) for i in range(len(top_appliances))])
+            px.colors.sample_colorscale("Purples", [i / max(len(top_appliances) - 1, 1) for i in range(len(top_appliances))])
             if len(top_appliances) > 1
-            else ["#2e8b57"]
+            else [colors["primary"]]
         )
 
         fig4 = go.Figure(go.Bar(
@@ -496,26 +287,6 @@ def render_dashboard():
             cliponaxis=False,
             hovertemplate="<b>%{y}</b><br>%{x:.1f} kWh/month<extra></extra>",
         ))
-        fig4.update_layout(
-            plot_bgcolor="rgba(0,0,0,0)",
-            paper_bgcolor="rgba(0,0,0,0)",
-            height=360,
-            margin=dict(l=10, r=130, t=15, b=45),
-            xaxis=dict(
-                title=dict(
-                    text="Monthly kWh",
-                    font=dict(size=13, weight="bold")
-                ),
-                tickfont=dict(size=11, weight="bold"),
-                showgrid=True,
-                gridcolor="rgba(128, 128, 128, 0.22)",
-                zeroline=True,
-                zerolinecolor="rgba(128, 128, 128, 0.35)",
-            ),
-            yaxis=dict(
-                autorange="reversed",
-                tickfont=dict(size=12, weight="bold"),
-                showgrid=False,
-            ),
-        )
-        st.plotly_chart(fig4, use_container_width=True)
+        apply_plotly_layout(fig4, height=360, margin=dict(l=12, r=130, t=15, b=45), xaxis_title="Monthly kWh")
+        fig4.update_yaxes(autorange="reversed", showgrid=False)
+        st.plotly_chart(fig4, width="stretch")

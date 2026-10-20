@@ -12,18 +12,15 @@ from datetime import date
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 import database as db
 from data_processor import validate_csv, get_sample_csv_template, VALID_CATEGORIES
+from ui.components import page_header
 
 
 def render_add_consumption():
-    st.markdown("""
-    <div style='background: linear-gradient(90deg, #1a6b3c 0%, #2e8b57 100%);
-         padding: 1rem 1.5rem; border-radius: 12px; margin-bottom: 1.5rem;'>
-        <h2 style='color:white; margin:0;'>➕ Add Consumption Data</h2>
-        <p style='color:#c8f0d8; margin:0.2rem 0 0;'>
-            Enter your electricity consumption manually or upload a CSV file.
-        </p>
-    </div>
-    """, unsafe_allow_html=True)
+    page_header(
+        "➕",
+        "Add Consumption Data",
+        "Enter electricity consumption manually or upload a CSV file.",
+    )
 
     tab_manual, tab_csv = st.tabs(["📝 Manual Entry", "📂 CSV Upload"])
 
@@ -74,7 +71,7 @@ def render_add_consumption():
                 help="Optional notes for your reference."
             )
 
-            submitted = st.form_submit_button("💾 Save Record", use_container_width=True)
+            submitted = st.form_submit_button("💾 Save Record", width="stretch")
 
         if submitted:
             # Validation
@@ -124,7 +121,7 @@ def render_add_consumption():
                     "category": "Category", "notes": "Notes",
                     "is_sample": "Sample?"
                 }),
-                use_container_width=True,
+                width="stretch",
                 hide_index=True,
             )
         else:
@@ -168,11 +165,11 @@ def render_add_consumption():
 
             if df_valid is not None and not df_valid.empty:
                 st.success(f"✅ **{len(df_valid)} valid row(s)** found in the uploaded file.")
-                st.dataframe(df_valid, use_container_width=True, hide_index=True)
+                st.dataframe(df_valid, width="stretch", hide_index=True)
 
                 col_btn1, col_btn2 = st.columns(2)
                 with col_btn1:
-                    if st.button("💾 Import All Valid Rows", use_container_width=True, type="primary"):
+                    if st.button("💾 Import All Valid Rows", width="stretch", type="primary"):
                         records = df_valid.to_dict("records")
                         success_count, fail_count = db.bulk_insert_consumption(records, is_sample=0)
                         if success_count > 0:

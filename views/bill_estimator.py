@@ -12,18 +12,17 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 import database as db
 from bill_calculator import calculate_simple_bill, calculate_slab_bill, DEFAULT_SLABS
+from ui.components import page_header
+from ui.theme import apply_plotly_layout, chart_palette
 
 
 def render_bill_estimator():
-    st.markdown("""
-    <div style='background: linear-gradient(90deg, #1a6b3c 0%, #2e8b57 100%);
-         padding: 1rem 1.5rem; border-radius: 12px; margin-bottom: 1.5rem;'>
-        <h2 style='color:white; margin:0;'>🧾 Electricity Bill Estimator</h2>
-        <p style='color:#c8f0d8; margin:0.2rem 0 0;'>
-            Estimate your electricity bill using flat rate or tiered slab pricing.
-        </p>
-    </div>
-    """, unsafe_allow_html=True)
+    page_header(
+        "🧾",
+        "Electricity Bill Estimator",
+        "Estimate bills using flat rate or progressive slab pricing.",
+    )
+    colors = chart_palette()
 
     st.info(
         "💡 **Note:** This estimator provides an approximate bill amount. "
@@ -59,7 +58,7 @@ def render_bill_estimator():
                 key="simple_tariff"
             )
 
-        if st.button("🧮 Calculate Bill", key="simple_calc", use_container_width=True, type="primary"):
+        if st.button("🧮 Calculate Bill", key="simple_calc", width="stretch", type="primary"):
             try:
                 result = calculate_simple_bill(kwh_simple, tariff_simple)
                 st.markdown("---")
@@ -82,16 +81,16 @@ def render_bill_estimator():
                     title={"text": "Estimated Bill (₹)"},
                     gauge={
                         "axis": {"range": [0, max(result["total_bill"] * 2, 2000)]},
-                        "bar": {"color": "#2e8b57"},
+                        "bar": {"color": colors["primary"]},
                         "steps": [
-                            {"range": [0, 500], "color": "#c8f0d8"},
-                            {"range": [500, 1500], "color": "#90d4a3"},
-                            {"range": [1500, max(result["total_bill"] * 2, 2000)], "color": "#f4a261"},
+                            {"range": [0, 500], "color": "rgba(5,150,105,0.15)"},
+                            {"range": [500, 1500], "color": "rgba(5,150,105,0.28)"},
+                            {"range": [1500, max(result["total_bill"] * 2, 2000)], "color": "rgba(217,119,6,0.25)"},
                         ],
                     }
                 ))
-                fig.update_layout(height=300, margin=dict(l=20, r=20, t=40, b=20))
-                st.plotly_chart(fig, use_container_width=True)
+                apply_plotly_layout(fig, height=300, margin=dict(l=20, r=20, t=40, b=20))
+                st.plotly_chart(fig, width="stretch")
 
             except ValueError as e:
                 st.error(f"❌ {e}")
@@ -139,7 +138,7 @@ def render_bill_estimator():
 
         edited_slabs = st.data_editor(
             slab_data,
-            use_container_width=True,
+            width="stretch",
             num_rows="fixed",
             column_config={
                 "Slab (Units)": st.column_config.TextColumn(disabled=True),
@@ -154,7 +153,7 @@ def render_bill_estimator():
         for i, (orig, edited) in enumerate(zip(DEFAULT_SLABS, edited_slabs)):
             custom_slabs.append({"up_to": orig["up_to"], "rate": edited["Rate (₹/kWh)"]})
 
-        if st.button("🧮 Calculate Slab Bill", key="slab_calc", use_container_width=True, type="primary"):
+        if st.button("🧮 Calculate Slab Bill", key="slab_calc", width="stretch", type="primary"):
             try:
                 result = calculate_slab_bill(kwh_slab, custom_slabs, fixed_charge, tax_pct)
                 st.markdown("---")
@@ -169,7 +168,7 @@ def render_bill_estimator():
                 if result["slab_details"]:
                     slab_df = pd.DataFrame(result["slab_details"])
                     slab_df.columns = ["Slab Range", "Units Used", "Rate (₹/kWh)", "Cost (₹)"]
-                    st.dataframe(slab_df, use_container_width=True, hide_index=True)
+                    st.dataframe(slab_df, width="stretch", hide_index=True)
 
                 # Bill summary
                 st.markdown(f"""
@@ -198,6 +197,6 @@ def render_bill_estimator():
         display = df[["date", "kwh", "tariff", "estimated_bill", "category"]].copy()
         display["date"] = display["date"].dt.strftime("%d %b %Y")
         display.columns = ["Date", "kWh", "₹/kWh", "Est. Bill (₹)", "Category"]
-        st.dataframe(display, use_container_width=True, hide_index=True)
+        st.dataframe(display, width="stretch", hide_index=True)
     else:
         st.info("No consumption data yet. Add records to see historical bill estimates.")

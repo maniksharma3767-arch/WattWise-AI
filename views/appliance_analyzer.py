@@ -13,6 +13,8 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 import database as db
 from bill_calculator import calculate_appliance_energy, enrich_appliances_with_energy
+from ui.components import page_header
+from ui.theme import apply_plotly_layout, chart_palette
 
 
 APPLIANCE_PRESETS = {
@@ -40,15 +42,12 @@ APPLIANCE_PRESETS = {
 
 
 def render_appliance_analyzer():
-    st.markdown("""
-    <div style='background: linear-gradient(90deg, #1a6b3c 0%, #2e8b57 100%);
-         padding: 1rem 1.5rem; border-radius: 12px; margin-bottom: 1.5rem;'>
-        <h2 style='color:white; margin:0;'>🔌 Appliance Energy Analyzer</h2>
-        <p style='color:#c8f0d8; margin:0.2rem 0 0;'>
-            Calculate and compare energy consumption of your household appliances.
-        </p>
-    </div>
-    """, unsafe_allow_html=True)
+    page_header(
+        "🔌",
+        "Appliance Energy Analyzer",
+        "Calculate and compare household appliance energy consumption.",
+    )
+    colors = chart_palette()
 
     tab_add, tab_list, tab_quick = st.tabs(["➕ Add Appliance", "📋 My Appliances", "⚡ Quick Calculator"])
 
@@ -103,7 +102,7 @@ def render_appliance_analyzer():
                     value=6.50, step=0.25, format="%.2f"
                 )
             notes = st.text_area("📝 Notes (optional)", max_chars=200)
-            submitted = st.form_submit_button("💾 Add Appliance", use_container_width=True)
+            submitted = st.form_submit_button("💾 Add Appliance", width="stretch")
 
         if submitted:
             if not name.strip():
@@ -160,36 +159,22 @@ def render_appliance_analyzer():
             x=enriched.sort_values("monthly_kwh", ascending=True)["monthly_kwh"],
             y=enriched.sort_values("monthly_kwh", ascending=True)["name"],
             orientation="h",
-            marker_color="#2e8b57",
+            marker_color=colors["primary"],
             text=enriched.sort_values("monthly_kwh", ascending=True)["monthly_kwh"]
                  .round(1).astype(str) + " kWh",
             textposition="outside",
-            textfont=dict(color="#FFFFFF", size=12, weight="bold"),
+            textfont=dict(size=12, weight="bold"),
             cliponaxis=False,
             hovertemplate="<b>%{y}</b><br>%{x:.1f} kWh/month<extra></extra>",
         ))
-        fig.update_layout(
-            plot_bgcolor="rgba(0,0,0,0)",
-            paper_bgcolor="rgba(0,0,0,0)",
+        apply_plotly_layout(
+            fig,
             height=max(300, len(enriched) * 40),
-            margin=dict(l=0, r=100, t=20, b=40),
-            xaxis=dict(
-                title=dict(
-                    text="kWh/month",
-                    font=dict(color="#FFFFFF", size=13, weight="bold")
-                ),
-                tickfont=dict(color="#E0E0E0", size=11, weight="bold"),
-                showgrid=True,
-                gridcolor="rgba(255, 255, 255, 0.25)",
-                zeroline=True,
-                zerolinecolor="rgba(255, 255, 255, 0.3)",
-            ),
-            yaxis=dict(
-                tickfont=dict(color="#FFFFFF", size=12, weight="bold"),
-                showgrid=False,
-            ),
+            margin=dict(l=12, r=100, t=20, b=40),
+            xaxis_title="kWh/month",
         )
-        st.plotly_chart(fig, use_container_width=True)
+        fig.update_yaxes(showgrid=False)
+        st.plotly_chart(fig, width="stretch")
 
         # Pie chart: cost breakdown
         col_pie, col_table = st.columns([1, 1])
@@ -199,16 +184,16 @@ def render_appliance_analyzer():
                 enriched, names="name", values="monthly_cost",
                 color_discrete_sequence=px.colors.qualitative.Set2, hole=0.4
             )
-            fig2.update_layout(height=300, margin=dict(l=0, r=0, t=20, b=20))
+            apply_plotly_layout(fig2, height=300, margin=dict(l=0, r=0, t=20, b=20))
             fig2.update_traces(textposition="inside", textinfo="percent+label")
-            st.plotly_chart(fig2, use_container_width=True)
+            st.plotly_chart(fig2, width="stretch")
 
         with col_table:
             st.subheader("📋 Detail Table")
             display = enriched[["name", "power_watts", "quantity", "hours_per_day",
                                   "monthly_kwh", "monthly_cost"]].copy()
             display.columns = ["Appliance", "Watts", "Qty", "Hrs/Day", "kWh/Month", "₹/Month"]
-            st.dataframe(display, use_container_width=True, hide_index=True)
+            st.dataframe(display, width="stretch", hide_index=True)
 
         # Delete appliance
         st.markdown("---")
@@ -237,7 +222,7 @@ def render_appliance_analyzer():
         with col4:
             q_tariff = st.number_input("₹/kWh", min_value=0.01, value=6.50, step=0.25, key="q_t")
 
-        if st.button("⚡ Calculate", use_container_width=True, type="primary", key="q_calc"):
+        if st.button("⚡ Calculate", width="stretch", type="primary", key="q_calc"):
             try:
                 result = calculate_appliance_energy(q_watts, q_hours, q_qty, days=30)
                 monthly_cost = round(result["monthly_kwh"] * q_tariff, 2)

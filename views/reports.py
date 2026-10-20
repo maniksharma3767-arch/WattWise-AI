@@ -13,18 +13,15 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 import database as db
 import sample_data as sd
 from data_processor import dataframe_to_csv_bytes, VALID_CATEGORIES
+from ui.components import page_header
 
 
 def render_reports():
-    st.markdown("""
-    <div style='background: linear-gradient(90deg, #1a6b3c 0%, #2e8b57 100%);
-         padding: 1rem 1.5rem; border-radius: 12px; margin-bottom: 1.5rem;'>
-        <h2 style='color:white; margin:0;'>📁 Reports & Data Management</h2>
-        <p style='color:#c8f0d8; margin:0.2rem 0 0;'>
-            View records, generate summaries, export data, and manage sample data.
-        </p>
-    </div>
-    """, unsafe_allow_html=True)
+    page_header(
+        "📁",
+        "Reports & Data Management",
+        "View records, summaries, exports, and sample data.",
+    )
 
     tab_records, tab_summary, tab_sample = st.tabs([
         "📋 Records", "📊 Monthly Summary", "🔬 Sample Data"
@@ -73,7 +70,7 @@ def render_reports():
                     "tariff": "₹/kWh", "estimated_bill": "Est. Bill (₹)",
                     "category": "Category", "notes": "Notes", "data_type": "Type"
                 }),
-                use_container_width=True,
+                width="stretch",
                 hide_index=True,
             )
 
@@ -113,7 +110,7 @@ def render_reports():
                                                index=VALID_CATEGORIES.index(sel_row["category"])
                                                if sel_row["category"] in VALID_CATEGORIES else 0)
                     new_notes = st.text_area("Notes", value=sel_row["notes"] or "")
-                    if st.form_submit_button("💾 Save Changes", use_container_width=True):
+                    if st.form_submit_button("💾 Save Changes", width="stretch"):
                         ok = db.update_consumption(sel_id, str(new_date), new_kwh,
                                                     new_tariff, new_cat, new_notes)
                         if ok:
@@ -161,7 +158,7 @@ def render_reports():
                     "estimated_bill": "Est. Bill (₹)",
                     "max_kwh": "Max kWh", "min_kwh": "Min kWh"
                 }),
-                use_container_width=True,
+                width="stretch",
                 hide_index=True,
             )
 
@@ -199,13 +196,13 @@ def render_reports():
             st.success("✅ Sample data is currently loaded in the database.")
             col1, col2 = st.columns(2)
             with col1:
-                if st.button("🔄 Reload Sample Data (Replace)", use_container_width=True):
+                if st.button("🔄 Reload Sample Data (Replace)", width="stretch"):
                     db.delete_all_sample_data()
                     c_ok, a_ok = sd.load_sample_data(db)
                     st.success(f"✅ Reloaded {c_ok} consumption + {a_ok} appliance sample records.")
                     st.rerun()
             with col2:
-                if st.button("🗑️ Remove All Sample Data", type="secondary", use_container_width=True):
+                if st.button("🗑️ Remove All Sample Data", type="secondary", width="stretch"):
                     ok = db.delete_all_sample_data()
                     if ok:
                         st.success("✅ All sample data removed.")
@@ -214,7 +211,7 @@ def render_reports():
                         st.error("❌ Could not remove sample data.")
         else:
             st.warning("⚠️ No sample data loaded. Click below to load demo data.")
-            if st.button("📥 Load Sample Data", use_container_width=True, type="primary"):
+            if st.button("📥 Load Sample Data", width="stretch", type="primary"):
                 c_ok, a_ok = sd.load_sample_data(db)
                 if c_ok > 0:
                     st.success(
@@ -229,5 +226,5 @@ def render_reports():
         st.markdown("#### 🔬 What Sample Data Looks Like")
         preview = sd.generate_sample_consumption(n_months=5)
         preview_df = pd.DataFrame(preview)
-        st.dataframe(preview_df, use_container_width=True, hide_index=True)
+        st.dataframe(preview_df, width="stretch", hide_index=True)
         st.caption("ℹ️ Above is a preview of the synthetic data (first 5 months shown).")

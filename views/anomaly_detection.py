@@ -13,18 +13,17 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 import database as db
 from anomaly_detector import detect_anomalies, Z_SCORE_THRESHOLD
+from ui.components import page_header
+from ui.theme import apply_plotly_layout, chart_palette
 
 
 def render_anomaly_detection():
-    st.markdown("""
-    <div style='background: linear-gradient(90deg, #1a6b3c 0%, #2e8b57 100%);
-         padding: 1rem 1.5rem; border-radius: 12px; margin-bottom: 1.5rem;'>
-        <h2 style='color:white; margin:0;'>🚨 Unusual Consumption Detection</h2>
-        <p style='color:#c8f0d8; margin:0.2rem 0 0;'>
-            Statistical analysis to identify periods with unusually high electricity usage.
-        </p>
-    </div>
-    """, unsafe_allow_html=True)
+    page_header(
+        "🚨",
+        "Unusual Consumption Detection",
+        "Rolling Z-score analysis for unusually high electricity usage.",
+    )
+    colors = chart_palette()
 
     st.info(
         "ℹ️ **Disclaimer:** These are statistical anomaly indicators based on your "
@@ -90,7 +89,7 @@ def render_anomaly_detection():
         x=full_df["date"], y=full_df["kwh"],
         mode="lines+markers",
         name="Consumption (kWh)",
-        line=dict(color="#2e8b57", width=2),
+        line=dict(color=colors["primary"], width=2),
         marker=dict(size=7),
         hovertemplate="<b>%{x|%d %b %Y}</b><br>%{y:.1f} kWh<extra></extra>"
     ))
@@ -101,7 +100,7 @@ def render_anomaly_detection():
             x=full_df["date"], y=full_df["roll_mean"],
             mode="lines",
             name="Rolling Mean",
-            line=dict(color="#3498db", width=1.5, dash="dash"),
+            line=dict(color=colors["info"], width=1.5, dash="dash"),
             hovertemplate="<b>Rolling Mean: %{y:.1f} kWh</b><extra></extra>"
         ))
 
@@ -111,7 +110,7 @@ def render_anomaly_detection():
             x=full_df["date"], y=full_df["threshold"],
             mode="lines",
             name=f"Anomaly Threshold (>{Z_SCORE_THRESHOLD}σ)",
-            line=dict(color="#e74c3c", width=1.5, dash="dot"),
+            line=dict(color=colors["danger"], width=1.5, dash="dot"),
             hovertemplate="<b>Threshold: %{y:.1f} kWh</b><extra></extra>"
         ))
 
@@ -125,16 +124,15 @@ def render_anomaly_detection():
             hovertemplate="<b>⚠️ UNUSUAL: %{y:.1f} kWh</b><extra></extra>"
         ))
 
-    fig.update_layout(
-        plot_bgcolor="white", paper_bgcolor="white",
+    apply_plotly_layout(
+        fig,
         height=400,
-        margin=dict(l=0, r=0, t=30, b=40),
-        xaxis=dict(title="Date", showgrid=True, gridcolor="#f0f0f0"),
-        yaxis=dict(title="kWh", showgrid=True, gridcolor="#f0f0f0"),
+        xaxis_title="Date",
+        yaxis_title="kWh",
         legend=dict(orientation="h", yanchor="bottom", y=1.02),
         hovermode="x unified",
     )
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
     # ── Anomaly Alert Cards ────────────────────────────────────────────────────
     st.markdown("---")
@@ -175,24 +173,21 @@ def render_anomaly_detection():
             x=full_df["date"].dt.strftime("%d %b %Y"),
             y=full_df["z_score"],
             marker_color=[
-                "#e74c3c" if z > Z_SCORE_THRESHOLD else "#2e8b57"
+                colors["danger"] if z > Z_SCORE_THRESHOLD else colors["primary"]
                 for z in full_df["z_score"]
             ],
             hovertemplate="<b>%{x}</b><br>Z-score: %{y:.2f}<extra></extra>"
         ))
         fig2.add_hline(
-            y=Z_SCORE_THRESHOLD, line_dash="dash", line_color="red",
+            y=Z_SCORE_THRESHOLD,
+            line_dash="dash",
+            line_color=colors["danger"],
             annotation_text=f"Threshold ({Z_SCORE_THRESHOLD}σ)",
-            annotation_position="right"
+            annotation_position="right",
         )
-        fig2.update_layout(
-            plot_bgcolor="white", paper_bgcolor="white",
-            height=280,
-            margin=dict(l=0, r=0, t=20, b=60),
-            xaxis=dict(tickangle=-45),
-            yaxis=dict(title="Z-Score"),
-        )
-        st.plotly_chart(fig2, use_container_width=True)
+        apply_plotly_layout(fig2, height=280, yaxis_title="Z-Score")
+        fig2.update_xaxes(tickangle=-45)
+        st.plotly_chart(fig2, width="stretch")
 
     # ── Detailed Table ─────────────────────────────────────────────────────────
     st.subheader("📋 All Records with Anomaly Flag")
@@ -206,4 +201,4 @@ def render_anomaly_detection():
         display = display.drop(columns=["is_anomaly"]).rename(columns={
             "date": "Date", "kwh": "kWh", "z_score": "Z-Score", "status": "Status"
         })
-        st.dataframe(display, use_container_width=True, hide_index=True)
+        st.dataframe(display, width="stretch", hide_index=True)
