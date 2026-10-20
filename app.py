@@ -58,15 +58,13 @@ PAGES = {
 
 with st.sidebar:
     st.markdown(
-        """
-    <div class="sidebar-brand-container">
-        <div class="sidebar-brand-icon">⚡</div>
-        <div class="sidebar-brand-text">
-            <span class="brand-title">WattWise</span>
-            <span class="brand-subtitle">Energy Intelligence</span>
-        </div>
-    </div>
-    """,
+        '<div class="sidebar-brand-container">'
+        '<div class="sidebar-brand-icon">⚡</div>'
+        '<div class="sidebar-brand-text">'
+        '<span class="brand-title">WattWise</span>'
+        '<span class="brand-subtitle">Energy Intelligence</span>'
+        '</div>'
+        '</div>',
         unsafe_allow_html=True,
     )
 

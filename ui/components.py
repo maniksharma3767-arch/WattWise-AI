@@ -40,17 +40,15 @@ def render_main_topbar(page_title: str) -> None:
     col_brand, col_theme = st.columns([5, 3])
     with col_brand:
         st.markdown(
-            f"""
-<div class="ww-topbar">
-  <div class="ww-topbar-brand">
-    <span class="ww-topbar-logo">⚡</span>
-    <div>
-      <p class="ww-topbar-app">WattWise</p>
-      <p class="ww-topbar-page">{page_title}</p>
-    </div>
-  </div>
-</div>
-""",
+            f'<div class="ww-topbar">'
+            f'<div class="ww-topbar-brand">'
+            f'<span class="ww-topbar-logo">⚡</span>'
+            f'<div>'
+            f'<p class="ww-topbar-app">WattWise</p>'
+            f'<p class="ww-topbar-page">{page_title}</p>'
+            f'</div>'
+            f'</div>'
+            f'</div>',
             unsafe_allow_html=True,
         )
     with col_theme:
@@ -72,18 +70,16 @@ def page_header(
         badge_html = f'<div class="ww-page-header-badge">{live}{badge}</div>'
     icon_html = f'<div class="ww-page-header-icon">{icon}</div>' if icon else ""
     st.markdown(
-        f"""
-<div class="ww-page-header">
-  <div class="ww-page-header-main">
-    {icon_html}
-    <div class="ww-page-header-titles">
-      <h1>{title}</h1>
-      <p>{subtitle}</p>
-    </div>
-  </div>
-  {badge_html}
-</div>
-""",
+        f'<div class="ww-page-header">'
+        f'<div class="ww-page-header-main">'
+        f'{icon_html}'
+        f'<div class="ww-page-header-titles">'
+        f'<h1>{title}</h1>'
+        f'<p>{subtitle}</p>'
+        f'</div>'
+        f'</div>'
+        f'{badge_html}'
+        f'</div>',
         unsafe_allow_html=True,
     )
 
@@ -91,12 +87,7 @@ def page_header(
 def empty_state(message: str, icon: str = "") -> None:
     icon_html = f'<div class="ww-empty-icon">{icon}</div>' if icon else ""
     st.markdown(
-        f"""
-<div class="ww-empty-state">
-  {icon_html}
-  <p>{message}</p>
-</div>
-""",
+        f'<div class="ww-empty-state">{icon_html}<p>{message}</p></div>',
         unsafe_allow_html=True,
     )
 
@@ -112,16 +103,14 @@ def recommendation_card(
 ) -> None:
     pill_content = f"{priority_icon} {priority}".strip() if priority_icon else priority
     st.markdown(
-        f"""
-<div class="ww-rec-card" style="border-left-color: {priority_color};">
-  <div class="ww-rec-card-head">
-    <h4>{title}</h4>
-    <span class="ww-rec-pill" style="background:{priority_color};">{pill_content}</span>
-  </div>
-  <p class="ww-rec-desc">{description}</p>
-  <p class="ww-rec-saving"><strong>Potential saving:</strong> {saving}</p>
-  <p class="ww-rec-basis"><em>Based on: {basis}</em></p>
-</div>
-""",
+        f'<div class="ww-rec-card" style="border-left-color: {priority_color};">'
+        f'<div class="ww-rec-card-head">'
+        f'<h4>{title}</h4>'
+        f'<span class="ww-rec-pill" style="background:{priority_color};">{pill_content}</span>'
+        f'</div>'
+        f'<p class="ww-rec-desc">{description}</p>'
+        f'<p class="ww-rec-saving"><strong>Potential saving:</strong> {saving}</p>'
+        f'<p class="ww-rec-basis"><em>Based on: {basis}</em></p>'
+        f'</div>',
         unsafe_allow_html=True,
     )

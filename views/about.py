@@ -119,7 +119,7 @@ def render_about() -> None:
 </div>
 <section class="ww-roadmap-grid">
   <article class="ww-roadmap-item">
-    <span class="ww-roadmap-icon">☀</span>
+    <span class="ww-roadmap-icon">☼</span>
     <h3>Solar savings explorer</h3>
     <p>Estimate rooftop solar potential, payback, and the impact of offsetting household consumption.</p>
   </article>
