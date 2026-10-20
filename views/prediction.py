@@ -18,7 +18,7 @@ from ui.theme import apply_plotly_layout, chart_palette
 
 def render_prediction():
     page_header(
-        "🔮",
+        "",
         "Consumption Prediction",
         "Next-month electricity usage forecast based on your historical patterns.",
     )
@@ -28,7 +28,7 @@ def render_prediction():
 
     if df.empty:
         st.warning(
-            "📭 No consumption data available. "
+            "No consumption data available. "
             "Please add consumption records or load sample data first."
         )
         return
@@ -40,9 +40,9 @@ def render_prediction():
     col_status, col_count = st.columns([3, 1])
     with col_status:
         if n < 3:
-            st.error(f"❌ Need at least 3 records to generate a forecast. You have {n}.")
+            st.error(f"Need at least 3 records to generate a forecast. You have {n}.")
         else:
-            st.success(f"✅ {n} consumption records ready for forecasting.")
+            st.success(f"{n} consumption records ready for forecasting.")
     with col_count:
         st.metric("Records Available", n)
 
@@ -56,7 +56,7 @@ def render_prediction():
 
     # ── Prediction Result Display ──────────────────────────────────────────────
     st.markdown("---")
-    st.subheader("📊 Prediction Results")
+    st.subheader("Prediction Results")
 
     pred_kwh = result["predicted_kwh"]
     avg_tariff = df["tariff"].mean()
@@ -64,16 +64,16 @@ def render_prediction():
 
     c1, c2, c3 = st.columns(3)
     c1.metric(
-        f"🔮 Predicted ({result['next_period']})",
+        f"Predicted ({result['next_period']})",
         f"{pred_kwh:,.1f} kWh"
     )
-    c2.metric("💰 Estimated Bill", f"₹{pred_bill:,.0f}")
-    c3.metric("📈 Avg Historical", f"{df['kwh'].mean():.1f} kWh")
+    c2.metric("Estimated Bill", f"₹{pred_bill:,.0f}")
+    c3.metric("Avg Historical", f"{df['kwh'].mean():.1f} kWh")
 
     st.markdown("---")
 
     # ── Forecast Chart ─────────────────────────────────────────────────────────
-    st.subheader("📈 Historical + Forecast Chart")
+    st.subheader("Historical + Forecast Chart")
 
     fig = go.Figure()
 
@@ -114,7 +114,7 @@ def render_prediction():
 
     # ── Monthly Pattern ────────────────────────────────────────────────────────
     st.markdown("---")
-    st.subheader("📅 Average Consumption by Month")
+    st.subheader("Average Consumption by Month")
     df["month_num"] = df["date"].dt.month
     df["month_name"] = df["date"].dt.strftime("%b")
     monthly_avg = df.groupby(["month_num", "month_name"])["kwh"].mean().reset_index()

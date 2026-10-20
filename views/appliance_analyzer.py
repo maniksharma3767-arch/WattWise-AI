@@ -43,20 +43,20 @@ APPLIANCE_PRESETS = {
 
 def render_appliance_analyzer():
     page_header(
-        "🔌",
+        "",
         "Appliance Energy Analyzer",
         "Calculate and compare household appliance energy consumption.",
     )
     colors = chart_palette()
 
-    tab_add, tab_list, tab_quick = st.tabs(["➕ Add Appliance", "📋 My Appliances", "⚡ Quick Calculator"])
+    tab_add, tab_list, tab_quick = st.tabs(["Add Appliance", "My Appliances", "Quick Calculator"])
 
     # ── Tab 1: Add Appliance ───────────────────────────────────────────────────
     with tab_add:
         st.markdown("### Add an Appliance")
 
         preset = st.selectbox(
-            "🔧 Select Appliance Preset (optional)",
+            "Select Appliance Preset (optional)",
             options=list(APPLIANCE_PRESETS.keys()),
             help="Choose a preset to auto-fill power rating and hours."
         )
@@ -67,48 +67,48 @@ def render_appliance_analyzer():
             col1, col2 = st.columns(2)
             with col1:
                 name = st.text_input(
-                    "🏷️ Appliance Name",
+                    "Appliance Name",
                     value=preset if preset != "-- Custom --" else "",
                     placeholder="e.g. Bedroom AC"
                 )
                 power_watts = st.number_input(
-                    "⚡ Rated Power (Watts)",
+                    "Rated Power (Watts)",
                     min_value=1.0, max_value=50000.0,
                     value=float(preset_watts) if preset_watts > 0 else 100.0,
                     step=10.0, format="%.0f",
                     help="Check the appliance label or manual for rated power."
                 )
                 quantity = st.number_input(
-                    "🔢 Quantity",
+                    "Quantity",
                     min_value=1, max_value=100, value=1,
                     help="How many of this appliance do you have?"
                 )
             with col2:
                 hours_per_day = st.number_input(
-                    "🕐 Daily Usage (hours/day)",
+                    "Daily Usage (hours/day)",
                     min_value=0.0, max_value=24.0,
                     value=float(preset_hours) if preset_hours > 0 else 4.0,
                     step=0.5, format="%.1f",
                     help="Average hours of use per day."
                 )
                 category = st.text_input(
-                    "📂 Category",
+                    "Category",
                     value="General",
                     placeholder="e.g. Cooling, Kitchen, Lighting"
                 )
                 tariff_for_calc = st.number_input(
-                    "💰 Tariff (₹/kWh)",
+                    "Tariff (₹/kWh)",
                     min_value=0.01, max_value=50.0,
                     value=6.50, step=0.25, format="%.2f"
                 )
-            notes = st.text_area("📝 Notes (optional)", max_chars=200)
-            submitted = st.form_submit_button("💾 Add Appliance", width="stretch")
+            notes = st.text_area("Notes (optional)", max_chars=200)
+            submitted = st.form_submit_button("Add Appliance", width="stretch")
 
         if submitted:
             if not name.strip():
-                st.error("❌ Appliance name is required.")
+                st.error("Appliance name is required.")
             elif power_watts <= 0:
-                st.error("❌ Power rating must be greater than 0.")
+                st.error("Power rating must be greater than 0.")
             else:
                 energy = calculate_appliance_energy(power_watts, hours_per_day, quantity)
                 monthly_cost = round(energy["monthly_kwh"] * tariff_for_calc, 2)
@@ -123,12 +123,12 @@ def render_appliance_analyzer():
                 )
                 if ok:
                     st.success(
-                        f"✅ **{name}** added! "
+                        f"**{name}** added! "
                         f"Estimated monthly usage: **{energy['monthly_kwh']:.1f} kWh** "
                         f"(~₹{monthly_cost:,.0f}/month)"
                     )
                 else:
-                    st.error("❌ Failed to add appliance.")
+                    st.error("Failed to add appliance.")
 
     # ── Tab 2: My Appliances ───────────────────────────────────────────────────
     with tab_list:
@@ -149,12 +149,12 @@ def render_appliance_analyzer():
         total_monthly_kwh = enriched["monthly_kwh"].sum()
         total_monthly_cost = enriched["monthly_cost"].sum()
         c1, c2, c3 = st.columns(3)
-        c1.metric("🔌 Appliances Tracked", len(enriched))
-        c2.metric("⚡ Total Monthly kWh", f"{total_monthly_kwh:.1f} kWh")
-        c3.metric("💰 Total Monthly Cost", f"₹{total_monthly_cost:,.0f}")
+        c1.metric("Appliances Tracked", len(enriched))
+        c2.metric("Total Monthly kWh", f"{total_monthly_kwh:.1f} kWh")
+        c3.metric("Total Monthly Cost", f"₹{total_monthly_cost:,.0f}")
 
         # Bar chart: top consumers
-        st.subheader("📊 Monthly kWh by Appliance")
+        st.subheader("Monthly kWh by Appliance")
         fig = go.Figure(go.Bar(
             x=enriched.sort_values("monthly_kwh", ascending=True)["monthly_kwh"],
             y=enriched.sort_values("monthly_kwh", ascending=True)["name"],
@@ -179,7 +179,7 @@ def render_appliance_analyzer():
         # Pie chart: cost breakdown
         col_pie, col_table = st.columns([1, 1])
         with col_pie:
-            st.subheader("💰 Cost Share")
+            st.subheader("Cost Share")
             fig2 = px.pie(
                 enriched, names="name", values="monthly_cost",
                 color_discrete_sequence=px.colors.qualitative.Set2, hole=0.4
@@ -189,7 +189,7 @@ def render_appliance_analyzer():
             st.plotly_chart(fig2, width="stretch")
 
         with col_table:
-            st.subheader("📋 Detail Table")
+            st.subheader("Detail Table")
             display = enriched[["name", "power_watts", "quantity", "hours_per_day",
                                   "monthly_kwh", "monthly_cost"]].copy()
             display.columns = ["Appliance", "Watts", "Qty", "Hrs/Day", "kWh/Month", "₹/Month"]
@@ -197,19 +197,19 @@ def render_appliance_analyzer():
 
         # Delete appliance
         st.markdown("---")
-        st.markdown("#### 🗑️ Delete an Appliance")
+        st.markdown("#### Delete an Appliance")
         del_options = {f"{row['name']} (ID:{row['id']})": row["id"] for _, row in df.iterrows()}
         to_delete = st.selectbox("Select appliance to delete", options=list(del_options.keys()))
-        if st.button("🗑️ Delete Selected", type="secondary"):
+        if st.button("Delete Selected", type="secondary"):
             if db.delete_appliance(del_options[to_delete]):
-                st.success("✅ Appliance deleted.")
+                st.success("Appliance deleted.")
                 st.rerun()
             else:
-                st.error("❌ Could not delete appliance.")
+                st.error("Could not delete appliance.")
 
     # ── Tab 3: Quick Calculator ────────────────────────────────────────────────
     with tab_quick:
-        st.markdown("### ⚡ Quick Energy Calculator")
+        st.markdown("### Quick Energy Calculator")
         st.markdown("Calculate energy for a single appliance without saving it.")
 
         col1, col2, col3, col4 = st.columns(4)
@@ -222,7 +222,7 @@ def render_appliance_analyzer():
         with col4:
             q_tariff = st.number_input("₹/kWh", min_value=0.01, value=6.50, step=0.25, key="q_t")
 
-        if st.button("⚡ Calculate", width="stretch", type="primary", key="q_calc"):
+        if st.button("Calculate", width="stretch", type="primary", key="q_calc"):
             try:
                 result = calculate_appliance_energy(q_watts, q_hours, q_qty, days=30)
                 monthly_cost = round(result["monthly_kwh"] * q_tariff, 2)
@@ -243,4 +243,4 @@ def render_appliance_analyzer():
                 `Monthly = {result['daily_kwh']:.3f} × 30 = {result['monthly_kwh']:.2f} kWh`
                 """)
             except ValueError as e:
-                st.error(f"❌ {e}")
+                st.error(str(e))

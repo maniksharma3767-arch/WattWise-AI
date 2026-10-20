@@ -70,7 +70,7 @@ def generate_sample_consumption(n_months: int = 18) -> list[dict]:
             "tariff": max(5.0, adjusted_tariff),
             "category": "Residential",
             "notes": (
-                "⚠️ Anomaly (Demo)" if is_anomaly
+                "Anomaly (Demo)" if is_anomaly
                 else f"{'Summer' if month in [4,5,6] else 'Winter' if month in [12,1] else 'Regular'} — Demo Data"
             ),
         })
@@ -111,7 +111,7 @@ def generate_sample_appliances() -> list[dict]:
             "quantity": qty,
             "hours_per_day": hrs,
             "category": cat,
-            "notes": "🔬 Demo Data — WattWise Sample",
+            "notes": "Demo Data — WattWise Sample",
         })
     return records
 

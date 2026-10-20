@@ -28,7 +28,7 @@ def _card(icon: str, title: str, description: str, roadmap: bool = False) -> str
 def render_about() -> None:
     """Render a concise, data-aware product overview."""
     page_header(
-        "ℹ️",
+        "",
         "About WattWise",
         "Energy intelligence that turns household usage into clearer decisions.",
         badge="Private by design",
@@ -135,7 +135,6 @@ def render_about() -> None:
   </article>
 </section>
 <aside class="ww-about-callout">
-  <span aria-hidden="true">🔒</span>
   <div><strong>Your data stays local.</strong><p>WattWise stores the information you enter on this installation and does not require a cloud account to provide its core analysis.</p></div>
 </aside>
 """,

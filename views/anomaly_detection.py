@@ -19,23 +19,22 @@ from ui.theme import apply_plotly_layout, chart_palette
 
 def render_anomaly_detection():
     page_header(
-        "🚨",
+        "",
         "Unusual Consumption Detection",
         "Rolling Z-score analysis for unusually high electricity usage.",
     )
     colors = chart_palette()
 
     st.info(
-        "ℹ️ **Disclaimer:** These are statistical anomaly indicators based on your "
+        "**Disclaimer:** These are statistical anomaly indicators based on your "
         "historical consumption patterns. They are **not** confirmed electrical faults, "
-        "meter errors, or equipment failures. Use them as a starting point for investigation.",
-        icon="ℹ️"
+        "meter errors, or equipment failures. Use them as a starting point for investigation."
     )
 
     df = db.get_all_consumption()
 
     if df.empty:
-        st.warning("📭 No consumption data found. Add records or load sample data first.")
+        st.warning("No consumption data found. Add records or load sample data first.")
         return
 
     df["date"] = pd.to_datetime(df["date"])
@@ -48,10 +47,10 @@ def render_anomaly_detection():
     col1, col2, col3, col4 = st.columns(4)
     stats = result.get("stats", {})
 
-    col1.metric("📊 Records Analyzed", n)
-    col2.metric("⚡ Mean Consumption", f"{stats.get('global_mean', 0):.1f} kWh")
-    col3.metric("📏 Std Deviation", f"{stats.get('global_std', 0):.1f} kWh")
-    col4.metric("🚨 Anomalies Found",
+    col1.metric("Records Analyzed", n)
+    col2.metric("Mean Consumption", f"{stats.get('global_mean', 0):.1f} kWh")
+    col3.metric("Std Deviation", f"{stats.get('global_std', 0):.1f} kWh")
+    col4.metric("Anomalies Found",
                  str(len(result["anomalies"])) if not result["anomalies"].empty else "0",
                  delta_color="inverse")
 
@@ -60,7 +59,7 @@ def render_anomaly_detection():
         return
 
     # ── Detection Method Info ──────────────────────────────────────────────────
-    with st.expander("ℹ️ Detection Method", expanded=False):
+    with st.expander("Detection Method", expanded=False):
         st.markdown(f"""
         **Method:** {result['method']}
 
@@ -77,7 +76,7 @@ def render_anomaly_detection():
         """)
 
     # ── Main Chart ─────────────────────────────────────────────────────────────
-    st.subheader("📈 Consumption Timeline with Anomaly Markers")
+    st.subheader("Consumption Timeline with Anomaly Markers")
 
     full_df = result.get("full_df", df)
     anomalies = result.get("anomalies", pd.DataFrame())
@@ -119,9 +118,9 @@ def render_anomaly_detection():
         fig.add_trace(go.Scatter(
             x=anomalies["date"], y=anomalies["kwh"],
             mode="markers",
-            name="⚠️ Unusual Consumption",
+            name="Unusual Consumption",
             marker=dict(color="red", size=14, symbol="x-open", line=dict(width=3)),
-            hovertemplate="<b>⚠️ UNUSUAL: %{y:.1f} kWh</b><extra></extra>"
+            hovertemplate="<b>UNUSUAL: %{y:.1f} kWh</b><extra></extra>"
         ))
 
     apply_plotly_layout(
@@ -136,38 +135,32 @@ def render_anomaly_detection():
 
     # ── Anomaly Alert Cards ────────────────────────────────────────────────────
     st.markdown("---")
-    st.subheader("🚨 Anomaly Alerts")
+    st.subheader("Anomaly Alerts")
 
     if anomalies.empty:
         st.success(
-            "✅ No unusual consumption periods detected in your data. "
-            "Your electricity usage appears consistent with historical patterns.",
-            icon="✅"
+            "No unusual consumption periods detected in your data. "
+            "Your electricity usage appears consistent with historical patterns."
         )
     else:
         st.warning(
-            f"⚠️ Found **{len(anomalies)} unusual consumption period(s)**. "
-            "Review the records below for possible causes.",
-            icon="⚠️"
+            f"Found **{len(anomalies)} unusual consumption period(s)**. "
+            "Review the records below for possible causes."
         )
         for i, row in anomalies.iterrows():
             with st.container():
-                col_icon, col_detail = st.columns([0.1, 0.9])
-                with col_icon:
-                    st.markdown("### 🔴")
-                with col_detail:
-                    date_str = pd.to_datetime(row["date"]).strftime("%d %B %Y")
-                    st.markdown(f"**{date_str}** — {row['kwh']:.1f} kWh")
-                    st.caption(row.get("reason", "Above-average consumption detected."))
-                    if "deviation_pct" in row:
-                        pct = float(row["deviation_pct"])
-                        st.progress(min(pct / 200, 1.0),
-                                     text=f"Deviation: +{pct:.1f}% above rolling average")
+                date_str = pd.to_datetime(row["date"]).strftime("%d %B %Y")
+                st.markdown(f"**{date_str}** — {row['kwh']:.1f} kWh")
+                st.caption(row.get("reason", "Above-average consumption detected."))
+                if "deviation_pct" in row:
+                    pct = float(row["deviation_pct"])
+                    st.progress(min(pct / 200, 1.0),
+                                 text=f"Deviation: +{pct:.1f}% above rolling average")
                 st.markdown("---")
 
     # ── Z-Score Distribution ───────────────────────────────────────────────────
     if "z_score" in full_df.columns:
-        st.subheader("📊 Z-Score Distribution")
+        st.subheader("Z-Score Distribution")
         fig2 = go.Figure()
         fig2.add_trace(go.Bar(
             x=full_df["date"].dt.strftime("%d %b %Y"),
@@ -190,13 +183,13 @@ def render_anomaly_detection():
         st.plotly_chart(fig2, width="stretch")
 
     # ── Detailed Table ─────────────────────────────────────────────────────────
-    st.subheader("📋 All Records with Anomaly Flag")
+    st.subheader("All Records with Anomaly Flag")
     if "z_score" in full_df.columns and "is_anomaly" in full_df.columns:
         display = full_df[["date", "kwh", "z_score", "is_anomaly"]].copy()
         display["date"] = pd.to_datetime(display["date"]).dt.strftime("%d %b %Y")
         display["z_score"] = display["z_score"].round(2)
         display["status"] = display["is_anomaly"].apply(
-            lambda x: "⚠️ Unusual" if x else "✅ Normal"
+            lambda x: "Unusual" if x else "Normal"
         )
         display = display.drop(columns=["is_anomaly"]).rename(columns={
             "date": "Date", "kwh": "kWh", "z_score": "Z-Score", "status": "Status"

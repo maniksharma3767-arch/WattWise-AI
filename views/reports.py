@@ -18,13 +18,13 @@ from ui.components import page_header
 
 def render_reports():
     page_header(
-        "📁",
+        "",
         "Reports & Data Management",
         "View records, summaries, exports, and sample data.",
     )
 
     tab_records, tab_summary, tab_sample = st.tabs([
-        "📋 Records", "📊 Monthly Summary", "🔬 Sample Data"
+        "Records", "Monthly Summary", "Sample Data"
     ])
 
     # ── Tab 1: All Records ─────────────────────────────────────────────────────
@@ -40,7 +40,7 @@ def render_reports():
             df_display["date"] = pd.to_datetime(df_display["date"]).dt.strftime("%Y-%m-%d")
             df_display["estimated_bill"] = (df_display["kwh"] * df_display["tariff"]).round(2)
             df_display["data_type"] = df_display["is_sample"].apply(
-                lambda x: "🔬 Sample" if x else "👤 User"
+                lambda x: "Sample" if x else "User"
             )
 
             # Filter options
@@ -79,7 +79,7 @@ def render_reports():
                 filtered[["date", "kwh", "tariff", "category", "notes"]]
             )
             st.download_button(
-                "⬇️ Export Filtered Records as CSV",
+                "Export Filtered Records as CSV",
                 data=csv_bytes,
                 file_name="wattwise_consumption_export.csv",
                 mime="text/csv",
@@ -87,7 +87,7 @@ def render_reports():
 
         # ── Edit Record ──────────────────────────────────────────────────────
         st.markdown("---")
-        st.markdown("### ✏️ Edit a Record")
+        st.markdown("### Edit a Record")
         df_all = db.get_all_consumption()
         if not df_all.empty:
             id_options = {f"ID {row['id']} | {row['date']} | {row['kwh']} kWh": row["id"]
@@ -110,18 +110,18 @@ def render_reports():
                                                index=VALID_CATEGORIES.index(sel_row["category"])
                                                if sel_row["category"] in VALID_CATEGORIES else 0)
                     new_notes = st.text_area("Notes", value=sel_row["notes"] or "")
-                    if st.form_submit_button("💾 Save Changes", width="stretch"):
+                    if st.form_submit_button("Save Changes", width="stretch"):
                         ok = db.update_consumption(sel_id, str(new_date), new_kwh,
                                                     new_tariff, new_cat, new_notes)
                         if ok:
-                            st.success("✅ Record updated.")
+                            st.success("Record updated.")
                             st.rerun()
                         else:
-                            st.error("❌ Update failed.")
+                            st.error("Update failed.")
 
         # ── Delete Record ────────────────────────────────────────────────────
         st.markdown("---")
-        st.markdown("### 🗑️ Delete a Record")
+        st.markdown("### Delete a Record")
         df_del = db.get_all_consumption()
         if not df_del.empty:
             del_options = {f"ID {row['id']} | {row['date']} | {row['kwh']} kWh": row["id"]
@@ -130,19 +130,19 @@ def render_reports():
                                       key="delete_select")
             col_del, col_warn = st.columns(2)
             with col_del:
-                if st.button("🗑️ Delete Record", type="secondary"):
+                if st.button("Delete Record", type="secondary"):
                     ok = db.delete_consumption(del_options[del_label])
                     if ok:
-                        st.success("✅ Record deleted.")
+                        st.success("Record deleted.")
                         st.rerun()
                     else:
-                        st.error("❌ Delete failed.")
+                        st.error("Delete failed.")
             with col_warn:
-                st.caption("⚠️ Deletion is permanent.")
+                st.caption("Deletion is permanent.")
 
     # ── Tab 2: Monthly Summary ─────────────────────────────────────────────────
     with tab_summary:
-        st.markdown("### 📊 Monthly Consumption Summary")
+        st.markdown("### Monthly Consumption Summary")
         monthly = db.get_monthly_summary()
         if monthly.empty:
             st.info("No data available for summary.")
@@ -165,7 +165,7 @@ def render_reports():
             # Export monthly summary
             csv_bytes = dataframe_to_csv_bytes(monthly)
             st.download_button(
-                "⬇️ Export Monthly Summary as CSV",
+                "Export Monthly Summary as CSV",
                 data=csv_bytes,
                 file_name="wattwise_monthly_summary.csv",
                 mime="text/csv",
@@ -182,49 +182,48 @@ def render_reports():
 
     # ── Tab 3: Sample Data Management ─────────────────────────────────────────
     with tab_sample:
-        st.markdown("### 🔬 Sample / Demo Data Management")
+        st.markdown("### Sample / Demo Data Management")
 
         st.info(
             "Sample data is **synthetic demonstration data** generated for testing and demo purposes. "
-            "It is clearly labeled with 🔬 and is **not** real household electricity data.",
-            icon="🔬"
+            "It is clearly labeled as sample data and is **not** real household electricity data."
         )
 
         has_sample = db.has_sample_data()
 
         if has_sample:
-            st.success("✅ Sample data is currently loaded in the database.")
+            st.success("Sample data is currently loaded in the database.")
             col1, col2 = st.columns(2)
             with col1:
-                if st.button("🔄 Reload Sample Data (Replace)", width="stretch"):
+                if st.button("Reload Sample Data (Replace)", width="stretch"):
                     db.delete_all_sample_data()
                     c_ok, a_ok = sd.load_sample_data(db)
-                    st.success(f"✅ Reloaded {c_ok} consumption + {a_ok} appliance sample records.")
+                    st.success(f"Reloaded {c_ok} consumption + {a_ok} appliance sample records.")
                     st.rerun()
             with col2:
-                if st.button("🗑️ Remove All Sample Data", type="secondary", width="stretch"):
+                if st.button("Remove All Sample Data", type="secondary", width="stretch"):
                     ok = db.delete_all_sample_data()
                     if ok:
-                        st.success("✅ All sample data removed.")
+                        st.success("All sample data removed.")
                         st.rerun()
                     else:
-                        st.error("❌ Could not remove sample data.")
+                        st.error("Could not remove sample data.")
         else:
-            st.warning("⚠️ No sample data loaded. Click below to load demo data.")
-            if st.button("📥 Load Sample Data", width="stretch", type="primary"):
+            st.warning("No sample data loaded. Click below to load demo data.")
+            if st.button("Load Sample Data", width="stretch", type="primary"):
                 c_ok, a_ok = sd.load_sample_data(db)
                 if c_ok > 0:
                     st.success(
-                        f"✅ Loaded **{c_ok}** consumption records and "
+                        f"Loaded **{c_ok}** consumption records and "
                         f"**{a_ok}** appliance records as sample data."
                     )
                     st.rerun()
                 else:
-                    st.error("❌ Could not load sample data.")
+                    st.error("Could not load sample data.")
 
         # Show sample data preview
-        st.markdown("#### 🔬 What Sample Data Looks Like")
+        st.markdown("#### What Sample Data Looks Like")
         preview = sd.generate_sample_consumption(n_months=5)
         preview_df = pd.DataFrame(preview)
         st.dataframe(preview_df, width="stretch", hide_index=True)
-        st.caption("ℹ️ Above is a preview of the synthetic data (first 5 months shown).")
+        st.caption("Above is a preview of the synthetic data (first 5 months shown).")

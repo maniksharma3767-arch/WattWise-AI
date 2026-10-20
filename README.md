@@ -5,19 +5,19 @@
 
 ---
 
-## 📖 Project Overview
+## Project Overview
 
 **WattWise** is a web-based electricity consumption analysis tool that helps households understand and optimize their electricity usage. It allows users to enter consumption data manually or via CSV upload, visualize patterns with interactive charts, estimate electricity bills, predict future consumption using machine learning, detect unusual usage periods, and receive personalized energy-saving recommendations — all without requiring physical smart meters or external API services.
 
 ---
 
-## ❓ Problem Statement
+## Problem Statement
 
 Many households in India receive monthly electricity bills without understanding which appliances drive their consumption or how usage varies seasonally. This lack of visibility makes it difficult to reduce energy waste or plan for rising tariffs. WattWise addresses this gap by providing accessible data entry, visual analytics, and ML-based forecasting in a simple browser-based interface.
 
 ---
 
-## 🎯 Objectives
+## Objectives
 
 1. Enable manual entry and CSV upload of electricity consumption data
 2. Visualize consumption trends with interactive Plotly charts
@@ -30,7 +30,7 @@ Many households in India receive monthly electricity bills without understanding
 
 ---
 
-## ✨ Features
+## Features
 
 | # | Feature | Description |
 |---|---------|-------------|
@@ -46,7 +46,7 @@ Many households in India receive monthly electricity bills without understanding
 
 ---
 
-## 🛠️ Technology Stack
+## Technology Stack
 
 | Component | Library / Tool | Version |
 |-----------|---------------|---------|
@@ -61,7 +61,7 @@ Many households in India receive monthly electricity bills without understanding
 
 ---
 
-## 🏗️ Architecture & Data Flow
+## Architecture & Data Flow
 
 ```
 User (Browser)
@@ -103,7 +103,7 @@ User (Browser)
 
 ---
 
-## 🤖 Machine Learning Methodology
+## Machine Learning Methodology
 
 ### Model: Ridge Regression (`sklearn.linear_model.Ridge`)
 
@@ -143,7 +143,7 @@ Uses a rolling window (default size = 5) for context-aware comparison.
 
 ---
 
-## 🗄️ Database Design
+## Database Design
 
 **Database:** SQLite file at `data/wattwise.db`
 
@@ -175,7 +175,7 @@ Uses a rolling window (default size = 5) for context-aware comparison.
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 wattwise/
@@ -207,7 +207,7 @@ wattwise/
 
 ---
 
-## 🚀 Installation & Setup
+## Installation & Setup
 
 ### Prerequisites
 - Python 3.10 or higher
@@ -237,22 +237,22 @@ The app will open automatically at **http://localhost:8501**
 
 ---
 
-## 📊 Loading Sample Data
+## Loading Sample Data
 
 For a quick demo with pre-populated data:
 
 1. Open the app in your browser
-2. Go to **📁 Reports & Data** in the sidebar
-3. Click the **🔬 Sample Data** tab
-4. Click **📥 Load Sample Data**
+2. Go to **Reports & Data** in the sidebar
+3. Click the **Sample Data** tab
+4. Click **Load Sample Data**
 
-This loads **18 months** of synthetic consumption records and **14 common household appliances** — all clearly labeled as demo data (🔬).
+This loads **18 months** of synthetic consumption records and **14 common household appliances** — all clearly labeled as demo data.
 
-To remove sample data: click **🗑️ Remove All Sample Data** on the same page.
+To remove sample data: click **Remove All Sample Data** on the same page.
 
 ---
 
-## 🧪 Running Tests
+## Running Tests
 
 ```bash
 # Run all tests with verbose output
@@ -274,7 +274,7 @@ The test suite covers:
 
 ---
 
-## ⚠️ Limitations
+## Limitations
 
 1. **Prediction accuracy** depends on data quantity and quality — best with 12+ monthly records
 2. **Bill estimates** exclude fixed charges, fuel surcharges, GST, and state subsidies
@@ -285,7 +285,7 @@ The test suite covers:
 
 ---
 
-## 🔮 Future Enhancements
+## Future Enhancements
 
 - [ ] Daily/hourly consumption tracking
 - [ ] Smart meter API integration (e.g., KSEB, MSEDCL portals)
@@ -298,13 +298,13 @@ The test suite covers:
 
 ---
 
-## 📄 License
+## License
 
 This project is developed for educational purposes as an MDC (Minor Degree Course) project. Feel free to use and modify it for learning.
 
 ---
 
-## 🙏 Acknowledgements
+## Acknowledgements
 
 - [Streamlit](https://streamlit.io/) — for the excellent web framework
 - [Scikit-learn](https://scikit-learn.org/) — for ML tools

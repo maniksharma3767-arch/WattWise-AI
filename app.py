@@ -45,15 +45,15 @@ from views.recommendations_page import render_recommendations
 from views.reports import render_reports
 
 PAGES = {
-    "ℹ️ About": "About",
-    "🏠 Dashboard": "Dashboard",
-    "➕ Add Consumption Data": "Add Consumption Data",
-    "🧾 Bill Estimator": "Bill Estimator",
-    "🔌 Appliance Analyzer": "Appliance Analyzer",
-    "🔮 ML Prediction": "ML Prediction",
-    "🚨 Anomaly Detection": "Anomaly Detection",
-    "💡 Energy Recommendations": "Energy Recommendations",
-    "📁 Reports & Data": "Reports & Data",
+    "About": "About",
+    "Dashboard": "Dashboard",
+    "Add Consumption Data": "Add Consumption Data",
+    "Bill Estimator": "Bill Estimator",
+    "Appliance Analyzer": "Appliance Analyzer",
+    "ML Prediction": "ML Prediction",
+    "Anomaly Detection": "Anomaly Detection",
+    "Energy Recommendations": "Energy Recommendations",
+    "Reports & Data": "Reports & Data",
 }
 
 with st.sidebar:

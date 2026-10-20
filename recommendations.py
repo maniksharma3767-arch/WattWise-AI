@@ -49,7 +49,7 @@ def generate_recommendations(consumption_df: pd.DataFrame,
                 increase_pct = round((recent_avg - older_avg) / older_avg * 100, 1)
                 monthly_extra_cost = round((recent_avg - older_avg) * tariff, 0)
                 recs.append({
-                    "title": "📈 Rising Consumption Trend Detected",
+                    "title": "Rising Consumption Trend Detected",
                     "description": (
                         f"Your recent average consumption ({recent_avg:.1f} kWh) is "
                         f"{increase_pct}% higher than your earlier average ({older_avg:.1f} kWh). "
@@ -57,14 +57,14 @@ def generate_recommendations(consumption_df: pd.DataFrame,
                     ),
                     "potential_saving": f"~₹{monthly_extra_cost:.0f}/month if reduced to previous level",
                     "priority": "High",
-                    "icon": "⚡",
+                    "icon": "",
                     "basis": f"Last 3 records vs earlier records",
                 })
 
         # Peak consumption alert
         if recent_kwh > avg_kwh * 1.2:
             recs.append({
-                "title": "🔴 Latest Period: Above-Average Consumption",
+                "title": "Latest Period: Above-Average Consumption",
                 "description": (
                     f"Your most recent consumption ({recent_kwh:.1f} kWh) is "
                     f"{round((recent_kwh/avg_kwh - 1)*100, 1)}% above your average "
@@ -72,7 +72,7 @@ def generate_recommendations(consumption_df: pd.DataFrame,
                 ),
                 "potential_saving": f"~₹{round((recent_kwh - avg_kwh)*tariff, 0):.0f} if brought to average",
                 "priority": "High",
-                "icon": "🔌",
+                "icon": "",
                 "basis": "Latest record vs historical average",
             })
 
@@ -85,9 +85,9 @@ def generate_recommendations(consumption_df: pd.DataFrame,
             low_val = monthly_avg.min()
             if peak_val > low_val * 1.3:
                 month_names = {1:"Jan",2:"Feb",3:"Mar",4:"Apr",5:"May",6:"Jun",
-                               7:"Jul",8:"Aug",9:"Sep",10:"Oct",11:"Nov",12:"Dec"}
+                                7:"Jul",8:"Aug",9:"Sep",10:"Oct",11:"Nov",12:"Dec"}
                 recs.append({
-                    "title": f"🌡️ Seasonal Peak in {month_names.get(peak_month, str(peak_month))}",
+                    "title": f"Seasonal Peak in {month_names.get(peak_month, str(peak_month))}",
                     "description": (
                         f"Consumption peaks in {month_names.get(peak_month, str(peak_month))} "
                         f"({peak_val:.1f} kWh avg), likely due to air conditioning or heating. "
@@ -95,14 +95,14 @@ def generate_recommendations(consumption_df: pd.DataFrame,
                     ),
                     "potential_saving": f"~₹{round((peak_val - low_val)*tariff, 0):.0f}/month in peak vs off-peak",
                     "priority": "Medium",
-                    "icon": "❄️",
+                    "icon": "",
                     "basis": "Monthly consumption pattern analysis",
                 })
 
         # General tip if consumption is high overall
         if avg_kwh > 300:
             recs.append({
-                "title": "💡 High Average Consumption",
+                "title": "High Average Consumption",
                 "description": (
                     f"Your average consumption is {avg_kwh:.1f} kWh, which is relatively high. "
                     "Consider switching to LED lighting, energy-efficient appliances (5-star rated), "
@@ -110,12 +110,12 @@ def generate_recommendations(consumption_df: pd.DataFrame,
                 ),
                 "potential_saving": "10–20% reduction possible",
                 "priority": "Medium",
-                "icon": "🌱",
+                "icon": "",
                 "basis": f"Average kWh across {n} records",
             })
         elif avg_kwh > 150:
             recs.append({
-                "title": "✅ Moderate Consumption — Room for Improvement",
+                "title": "Moderate Consumption — Room for Improvement",
                 "description": (
                     f"Your average of {avg_kwh:.1f} kWh is moderate. "
                     "Unplugging idle devices (vampire power), using power strips, "
@@ -123,12 +123,12 @@ def generate_recommendations(consumption_df: pd.DataFrame,
                 ),
                 "potential_saving": "5–10% reduction possible",
                 "priority": "Low",
-                "icon": "🔋",
+                "icon": "",
                 "basis": f"Average kWh across {n} records",
             })
         else:
             recs.append({
-                "title": "🎉 Below-Average Consumption — Great Job!",
+                "title": "Below-Average Consumption — Great Job!",
                 "description": (
                     f"Your average consumption ({avg_kwh:.1f} kWh) is quite low. "
                     "Keep it up by continuing energy-conscious habits. "
@@ -136,7 +136,7 @@ def generate_recommendations(consumption_df: pd.DataFrame,
                 ),
                 "potential_saving": "Maintain current habits",
                 "priority": "Low",
-                "icon": "☀️",
+                "icon": "",
                 "basis": f"Average kWh across {n} records",
             })
 
@@ -151,7 +151,7 @@ def generate_recommendations(consumption_df: pd.DataFrame,
                 if row["monthly_kwh"] > 30:  # Only recommend for significant consumers
                     saving_1hr = round(row["daily_kwh"] / row["hours_per_day"] * tariff * 30, 0) if row["hours_per_day"] > 0 else 0
                     recs.append({
-                        "title": f"🔌 High Usage: {row['name']}",
+                        "title": f"High Usage: {row['name']}",
                         "description": (
                             f"Your {row['name']} consumes {row['monthly_kwh']:.1f} kWh/month "
                             f"(₹{row['monthly_cost']:.0f}/month). "
@@ -160,7 +160,7 @@ def generate_recommendations(consumption_df: pd.DataFrame,
                         ),
                         "potential_saving": f"~₹{saving_1hr:.0f}/month by reducing 1 hr/day",
                         "priority": "High" if row["monthly_kwh"] > 100 else "Medium",
-                        "icon": "⚠️",
+                        "icon": "",
                         "basis": f"Appliance: {row['name']} — {row['power_watts']}W",
                     })
 
@@ -170,7 +170,7 @@ def generate_recommendations(consumption_df: pd.DataFrame,
         )]
         if not ac_rows.empty:
             recs.append({
-                "title": "❄️ Air Conditioner Optimization Tip",
+                "title": "Air Conditioner Optimization Tip",
                 "description": (
                     "Set AC temperature to 24°C instead of 18–20°C. "
                     "Each 1°C increase in AC setpoint saves approximately 6% energy. "
@@ -178,44 +178,44 @@ def generate_recommendations(consumption_df: pd.DataFrame,
                 ),
                 "potential_saving": "Up to 20% reduction in AC costs",
                 "priority": "High",
-                "icon": "🌬️",
+                "icon": "",
                 "basis": "AC appliance detected in your list",
             })
 
     # ── Always-applicable tips ────────────────────────────────────────────────
     recs.append({
-        "title": "💡 Switch to LED Lighting",
+        "title": "Switch to LED Lighting",
         "description": (
             "LED bulbs use 75–80% less energy than incandescent bulbs and last 25× longer. "
             "Replacing 10 conventional bulbs with LEDs can save 300–500 kWh/year."
         ),
         "potential_saving": "~₹1,950–₹3,250/year (at ₹6.50/kWh)",
         "priority": "Medium",
-        "icon": "💡",
+        "icon": "",
         "basis": "General best practice",
     })
 
     recs.append({
-        "title": "🔌 Eliminate Standby Power (Phantom Load)",
+        "title": "Eliminate Standby Power (Phantom Load)",
         "description": (
             "TVs, chargers, set-top boxes, and microwaves draw power even when 'off'. "
             "Use smart power strips or switch off at the socket to eliminate standby consumption."
         ),
         "potential_saving": "5–10% of total monthly bill",
         "priority": "Low",
-        "icon": "🔋",
+        "icon": "",
         "basis": "General best practice",
     })
 
     recs.append({
-        "title": "☀️ Use Natural Light and Ventilation",
+        "title": "Use Natural Light and Ventilation",
         "description": (
             "Open curtains and windows during the day to reduce lighting needs. "
             "Use ceiling fans instead of AC for mild weather — fans use 50–75W vs 1,500W for AC."
         ),
         "potential_saving": "₹300–₹600/month in summer",
         "priority": "Low",
-        "icon": "🌞",
+        "icon": "",
         "basis": "General best practice",
     })
 

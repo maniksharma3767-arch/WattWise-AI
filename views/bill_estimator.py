@@ -18,20 +18,19 @@ from ui.theme import apply_plotly_layout, chart_palette
 
 def render_bill_estimator():
     page_header(
-        "🧾",
+        "",
         "Electricity Bill Estimator",
         "Estimate bills using flat rate or progressive slab pricing.",
     )
     colors = chart_palette()
 
     st.info(
-        "💡 **Note:** This estimator provides an approximate bill amount. "
+        "**Note:** This estimator provides an approximate bill amount. "
         "Actual bills may include fixed charges, fuel surcharge, taxes, and "
-        "subsidies not captured here. Always verify with your official electricity bill.",
-        icon="ℹ️"
+        "subsidies not captured here. Always verify with your official electricity bill."
     )
 
-    tab_simple, tab_slab = st.tabs(["⚡ Simple (Flat Rate)", "📊 Tiered (Slab Rate)"])
+    tab_simple, tab_slab = st.tabs(["Simple (Flat Rate)", "Tiered (Slab Rate)"])
 
     # ── Tab 1: Simple flat-rate ────────────────────────────────────────────────
     with tab_simple:
@@ -45,28 +44,28 @@ def render_bill_estimator():
         col1, col2 = st.columns(2)
         with col1:
             kwh_simple = st.number_input(
-                "⚡ Consumption (kWh)",
+                "Consumption (kWh)",
                 min_value=0.0, max_value=100000.0,
                 value=300.0, step=1.0, format="%.1f",
                 key="simple_kwh"
             )
         with col2:
             tariff_simple = st.number_input(
-                "💰 Tariff (₹ per kWh)",
+                "Tariff (₹ per kWh)",
                 min_value=0.01, max_value=50.0,
                 value=6.50, step=0.25, format="%.2f",
                 key="simple_tariff"
             )
 
-        if st.button("🧮 Calculate Bill", key="simple_calc", width="stretch", type="primary"):
+        if st.button("Calculate Bill", key="simple_calc", width="stretch", type="primary"):
             try:
                 result = calculate_simple_bill(kwh_simple, tariff_simple)
                 st.markdown("---")
 
                 col_a, col_b, col_c = st.columns(3)
-                col_a.metric("⚡ Consumption", f"{result['consumption_kwh']:.1f} kWh")
-                col_b.metric("💰 Tariff", f"₹{result['tariff_per_unit']:.2f}/kWh")
-                col_c.metric("🧾 Estimated Bill", f"₹{result['total_bill']:,.2f}")
+                col_a.metric("Consumption", f"{result['consumption_kwh']:.1f} kWh")
+                col_b.metric("Tariff", f"₹{result['tariff_per_unit']:.2f}/kWh")
+                col_c.metric("Estimated Bill", f"₹{result['total_bill']:,.2f}")
 
                 st.success(
                     f"**Estimated Monthly Bill: ₹{result['total_bill']:,.2f}**\n\n"
@@ -93,7 +92,7 @@ def render_bill_estimator():
                 st.plotly_chart(fig, width="stretch")
 
             except ValueError as e:
-                st.error(f"❌ {e}")
+                st.error(str(e))
 
     # ── Tab 2: Slab-based ─────────────────────────────────────────────────────
     with tab_slab:
@@ -107,27 +106,27 @@ def render_bill_estimator():
         col1, col2, col3 = st.columns(3)
         with col1:
             kwh_slab = st.number_input(
-                "⚡ Consumption (kWh)",
+                "Consumption (kWh)",
                 min_value=0.0, max_value=100000.0,
                 value=350.0, step=1.0, format="%.1f",
                 key="slab_kwh"
             )
         with col2:
             fixed_charge = st.number_input(
-                "🔧 Fixed Monthly Charge (₹)",
+                "Fixed Monthly Charge (₹)",
                 min_value=0.0, max_value=5000.0,
                 value=50.0, step=5.0,
                 help="Fixed charge on your bill regardless of consumption."
             )
         with col3:
             tax_pct = st.number_input(
-                "🏛️ Tax / Surcharge (%)",
+                "Tax / Surcharge (%)",
                 min_value=0.0, max_value=30.0,
                 value=0.0, step=0.5,
                 help="Enter the total tax/surcharge percentage if applicable."
             )
 
-        st.markdown("#### ⚙️ Tariff Slabs (Editable)")
+        st.markdown("#### Tariff Slabs (Editable)")
         st.caption("These are example slabs. Edit the rates to match your state's tariff schedule.")
 
         # Show default slabs in a table for reference
@@ -153,18 +152,18 @@ def render_bill_estimator():
         for i, (orig, edited) in enumerate(zip(DEFAULT_SLABS, edited_slabs)):
             custom_slabs.append({"up_to": orig["up_to"], "rate": edited["Rate (₹/kWh)"]})
 
-        if st.button("🧮 Calculate Slab Bill", key="slab_calc", width="stretch", type="primary"):
+        if st.button("Calculate Slab Bill", key="slab_calc", width="stretch", type="primary"):
             try:
                 result = calculate_slab_bill(kwh_slab, custom_slabs, fixed_charge, tax_pct)
                 st.markdown("---")
 
                 col_a, col_b, col_c = st.columns(3)
-                col_a.metric("⚡ Consumption", f"{result['consumption_kwh']:.1f} kWh")
-                col_b.metric("🔧 Fixed Charge", f"₹{result['fixed_charge']:.2f}")
-                col_c.metric("🧾 Total Bill", f"₹{result['total_bill']:,.2f}")
+                col_a.metric("Consumption", f"{result['consumption_kwh']:.1f} kWh")
+                col_b.metric("Fixed Charge", f"₹{result['fixed_charge']:.2f}")
+                col_c.metric("Total Bill", f"₹{result['total_bill']:,.2f}")
 
                 # Slab breakdown table
-                st.markdown("#### 📊 Slab Breakdown")
+                st.markdown("#### Slab Breakdown")
                 if result["slab_details"]:
                     slab_df = pd.DataFrame(result["slab_details"])
                     slab_df.columns = ["Slab Range", "Units Used", "Rate (₹/kWh)", "Cost (₹)"]
@@ -184,11 +183,11 @@ def render_bill_estimator():
                 st.caption(f"*{result['note']}*")
 
             except ValueError as e:
-                st.error(f"❌ {e}")
+                st.error(str(e))
 
     # ── Historical Bill Comparison ─────────────────────────────────────────────
     st.markdown("---")
-    st.subheader("📜 Historical Bill Estimates from Your Data")
+    st.subheader("Historical Bill Estimates from Your Data")
     df = db.get_all_consumption()
     if not df.empty:
         df["date"] = pd.to_datetime(df["date"])

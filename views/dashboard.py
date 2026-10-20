@@ -23,7 +23,8 @@ from ui.theme import apply_plotly_layout, chart_palette
 def _kpi_card(label: str, value: str, delta: str = "", delta_color: str = "normal",
                icon: str = "") -> None:
     """Render a styled KPI metric using st.metric."""
-    st.metric(label=f"{icon} {label}", value=value,
+    display_label = f"{icon} {label}".strip() if icon else label
+    st.metric(label=display_label, value=value,
                delta=delta if delta else None,
                delta_color=delta_color)
 
@@ -44,10 +45,9 @@ def render_dashboard():
 
     if df.empty:
         st.info(
-            "📭 **No consumption data found.** "
+            "**No consumption data found.** "
             "Go to **Add Consumption Data** to enter records, "
-            "or use **Reports & Data → Load Sample Data** for an instant demo.",
-            icon="💡"
+            "or use **Reports & Data → Load Sample Data** for an instant demo."
         )
         return
 
@@ -65,14 +65,12 @@ def render_dashboard():
     with c1:
         _kpi_card(
             "Total Consumption",
-            f"{kpi['total_kwh']:,.1f} kWh",
-            icon="⚡"
+            f"{kpi['total_kwh']:,.1f} kWh"
         )
     with c2:
         _kpi_card(
             "Estimated Bill",
-            f"₹{kpi['total_bill']:,.0f}",
-            icon="🧾"
+            f"₹{kpi['total_bill']:,.0f}"
         )
     with c3:
         delta_str = f"{pct_change:+.1f}% vs prev month" if pct_change != 0 else ""
@@ -81,18 +79,16 @@ def render_dashboard():
             "Avg per Record",
             f"{kpi['avg_daily_kwh']:,.1f} kWh",
             delta=delta_str,
-            delta_color=delta_color,
-            icon="📊"
+            delta_color=delta_color
         )
     with c4:
         if pred_result["status"] == "ok" and pred_result["predicted_kwh"] is not None:
             _kpi_card(
                 f"Predicted ({pred_result['next_period']})",
-                f"{pred_result['predicted_kwh']:,.1f} kWh",
-                icon="🔮"
+                f"{pred_result['predicted_kwh']:,.1f} kWh"
             )
         else:
-            _kpi_card("ML Prediction", "Calibrating", icon="🔮")
+            _kpi_card("ML Prediction", "Calibrating")
 
     st.markdown("<div style='height: 0.5rem;'></div>", unsafe_allow_html=True)
 
@@ -101,7 +97,7 @@ def render_dashboard():
 
     with col_charts:
         # Chart 1: Consumption Trend
-        st.subheader("📈 Consumption Trend")
+        st.subheader("Consumption Trend")
         fig = go.Figure()
 
         fig.add_trace(go.Scatter(
@@ -129,9 +125,9 @@ def render_dashboard():
             fig.add_trace(go.Scatter(
                 x=anomalies["date"], y=anomalies["kwh"],
                 mode="markers",
-                name="⚠️ Unusual",
+                name="Unusual",
                 marker=dict(color=colors["danger"], size=11, symbol="x"),
-                hovertemplate="<b>⚠️ Unusual: %{y:.1f} kWh</b><extra></extra>"
+                hovertemplate="<b>Unusual: %{y:.1f} kWh</b><extra></extra>"
             ))
 
         apply_plotly_layout(
@@ -145,7 +141,7 @@ def render_dashboard():
         st.plotly_chart(fig, width="stretch")
 
         # Chart 2: Monthly Consumption
-        st.subheader("📅 Monthly Consumption")
+        st.subheader("Monthly Consumption")
         monthly = db.get_monthly_summary()
         if not monthly.empty:
             fig2 = go.Figure(go.Bar(
@@ -173,14 +169,14 @@ def render_dashboard():
 
     with col_side:
         # Side Component 1: Alerts
-        st.subheader("🚨 Consumption Alerts")
+        st.subheader("Consumption Alerts")
         if not anomalies.empty:
             alerts_items = []
             for _, row in anomalies.iterrows():
                 alerts_items.append(
                     f'<div class="alert-card warning">'
                     f'<div class="alert-head">'
-                    f'<span class="alert-tag">⚠️ UNUSUAL USAGE</span>'
+                    f'<span class="alert-tag">UNUSUAL USAGE</span>'
                     f'<span class="alert-date">{pd.to_datetime(row["date"]).strftime("%d %b %Y")}</span>'
                     f'</div>'
                     f'<p class="alert-desc">'
@@ -195,7 +191,7 @@ def render_dashboard():
                 '<div class="alerts-container">'
                 '<div class="alert-card success">'
                 '<div class="alert-head">'
-                '<span class="alert-tag">✅ CONSUMPTION NORMAL</span>'
+                '<span class="alert-tag">CONSUMPTION NORMAL</span>'
                 '<span class="alert-date">Current Cycle</span>'
                 '</div>'
                 '<p class="alert-desc">No unusual electricity consumption spikes detected.</p>'
@@ -205,7 +201,7 @@ def render_dashboard():
             st.markdown(normal_html, unsafe_allow_html=True)
 
         # Side Component 2: Category Breakdown Donut
-        st.subheader("🏷️ Category Breakdown")
+        st.subheader("Category Breakdown")
         if "category" in df.columns and df["category"].notna().any():
             cat_data = df.groupby("category")["kwh"].sum().reset_index()
             cat_data = cat_data[cat_data["kwh"] > 0]
@@ -234,27 +230,27 @@ def render_dashboard():
             st.info("No category data available.")
 
         # Side Component 3: Quick Stats
-        st.subheader("📋 Quick Stats")
+        st.subheader("Quick Stats")
         stats_html = (
             f'<div class="quick-stats-panel">'
             f'<div class="stat-row">'
-            f'<span class="stat-row-label">📁 Records Logged</span>'
+            f'<span class="stat-row-label">Records Logged</span>'
             f'<span class="stat-row-value">{kpi["record_count"]}</span>'
             f'</div>'
             f'<div class="stat-row">'
-            f'<span class="stat-row-label">🗓️ Months Tracked</span>'
+            f'<span class="stat-row-label">Months Tracked</span>'
             f'<span class="stat-row-value">{kpi["months_covered"]}</span>'
             f'</div>'
             f'<div class="stat-row">'
-            f'<span class="stat-row-label">⚡ Avg Monthly Usage</span>'
+            f'<span class="stat-row-label">Avg Monthly Usage</span>'
             f'<span class="stat-row-value">{kpi["avg_monthly_kwh"]:.1f} kWh</span>'
             f'</div>'
             f'<div class="stat-row">'
-            f'<span class="stat-row-label">🔺 Highest Record</span>'
+            f'<span class="stat-row-label">Highest Record</span>'
             f'<span class="stat-row-value">{df["kwh"].max():.1f} kWh</span>'
             f'</div>'
             f'<div class="stat-row">'
-            f'<span class="stat-row-label">🔻 Lowest Record</span>'
+            f'<span class="stat-row-label">Lowest Record</span>'
             f'<span class="stat-row-value">{df["kwh"].min():.1f} kWh</span>'
             f'</div>'
             f'</div>'
@@ -264,7 +260,7 @@ def render_dashboard():
     # ── Row 3: Appliance Breakdown ─────────────────────────────────────────────
     if not appliance_df.empty:
         st.markdown("<div style='height: 0.5rem;'></div>", unsafe_allow_html=True)
-        st.subheader("🔌 Appliance Energy Overview")
+        st.subheader("Appliance Energy Overview")
         from bill_calculator import enrich_appliances_with_energy
         avg_tariff = df["tariff"].mean() if not df.empty else 6.5
         enriched = enrich_appliances_with_energy(appliance_df, tariff=avg_tariff)

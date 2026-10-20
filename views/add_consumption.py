@@ -17,12 +17,12 @@ from ui.components import page_header
 
 def render_add_consumption():
     page_header(
-        "➕",
+        "",
         "Add Consumption Data",
         "Enter electricity consumption manually or upload a CSV file.",
     )
 
-    tab_manual, tab_csv = st.tabs(["📝 Manual Entry", "📂 CSV Upload"])
+    tab_manual, tab_csv = st.tabs(["Manual Entry", "CSV Upload"])
 
     # ── Tab 1: Manual Entry ────────────────────────────────────────────────────
     with tab_manual:
@@ -32,12 +32,12 @@ def render_add_consumption():
 
             with col1:
                 entry_date = st.date_input(
-                    "📅 Date",
+                    "Date",
                     value=date.today(),
                     help="Select the billing date or meter reading date."
                 )
                 kwh = st.number_input(
-                    "⚡ Electricity Consumed (kWh)",
+                    "Electricity Consumed (kWh)",
                     min_value=0.0,
                     max_value=100000.0,
                     value=250.0,
@@ -48,7 +48,7 @@ def render_add_consumption():
 
             with col2:
                 tariff = st.number_input(
-                    "💰 Tariff per Unit (₹/kWh)",
+                    "Tariff per Unit (₹/kWh)",
                     min_value=0.01,
                     max_value=50.0,
                     value=6.50,
@@ -58,20 +58,20 @@ def render_add_consumption():
                          "Default is ₹6.50/kWh."
                 )
                 category = st.selectbox(
-                    "🏷️ Category",
+                    "Category",
                     options=VALID_CATEGORIES,
                     index=0,
                     help="Select the usage category for this record."
                 )
 
             notes = st.text_area(
-                "📝 Notes (optional)",
+                "Notes (optional)",
                 placeholder="e.g. January billing, new AC installed, etc.",
                 max_chars=300,
                 help="Optional notes for your reference."
             )
 
-            submitted = st.form_submit_button("💾 Save Record", width="stretch")
+            submitted = st.form_submit_button("Save Record", width="stretch")
 
         if submitted:
             # Validation
@@ -85,7 +85,7 @@ def render_add_consumption():
 
             if errors:
                 for err in errors:
-                    st.error(f"❌ {err}")
+                    st.error(err)
             else:
                 success = db.insert_consumption(
                     date=str(entry_date),
@@ -98,16 +98,16 @@ def render_add_consumption():
                 if success:
                     estimated_bill = round(kwh * tariff, 2)
                     st.success(
-                        f"✅ Record saved! "
+                        f"Record saved! "
                         f"**{kwh:.1f} kWh** on **{entry_date.strftime('%d %b %Y')}** "
                         f"→ Estimated bill: **₹{estimated_bill:,.2f}**"
                     )
                 else:
-                    st.error("❌ Failed to save record. Check if a record for this date already exists.")
+                    st.error("Failed to save record. Check if a record for this date already exists.")
 
         # Preview existing records
         st.markdown("---")
-        st.markdown("### 📋 Recent Records")
+        st.markdown("### Recent Records")
         existing = db.get_all_consumption()
         if not existing.empty:
             display = existing.copy()
@@ -134,7 +134,7 @@ def render_add_consumption():
         # Download sample template
         template_csv = get_sample_csv_template()
         st.download_button(
-            label="⬇️ Download Sample CSV Template",
+            label="Download Sample CSV Template",
             data=template_csv,
             file_name="wattwise_template.csv",
             mime="text/csv",
@@ -159,26 +159,26 @@ def render_add_consumption():
             df_valid, errors = validate_csv(file_content)
 
             if errors:
-                st.warning("⚠️ Validation warnings:")
+                st.warning("Validation warnings:")
                 for err in errors:
                     st.warning(f"• {err}")
 
             if df_valid is not None and not df_valid.empty:
-                st.success(f"✅ **{len(df_valid)} valid row(s)** found in the uploaded file.")
+                st.success(f"**{len(df_valid)} valid row(s)** found in the uploaded file.")
                 st.dataframe(df_valid, width="stretch", hide_index=True)
 
                 col_btn1, col_btn2 = st.columns(2)
                 with col_btn1:
-                    if st.button("💾 Import All Valid Rows", width="stretch", type="primary"):
+                    if st.button("Import All Valid Rows", width="stretch", type="primary"):
                         records = df_valid.to_dict("records")
                         success_count, fail_count = db.bulk_insert_consumption(records, is_sample=0)
                         if success_count > 0:
-                            st.success(f"✅ Imported **{success_count}** record(s) successfully.")
+                            st.success(f"Imported **{success_count}** record(s) successfully.")
                         if fail_count > 0:
-                            st.warning(f"⚠️ {fail_count} row(s) failed (possible duplicate dates).")
+                            st.warning(f"{fail_count} row(s) failed (possible duplicate dates).")
                 with col_btn2:
-                    st.info(f"📊 Rows to import: **{len(df_valid)}**")
+                    st.info(f"Rows to import: **{len(df_valid)}**")
             elif df_valid is None:
-                st.error("❌ Could not parse the CSV file. Please check the format and try again.")
+                st.error("Could not parse the CSV file. Please check the format and try again.")
                 for err in errors:
                     st.error(f"• {err}")
