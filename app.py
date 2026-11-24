@@ -53,7 +53,6 @@ else:
     inject_global_styles()
 
     PAGES = {
-        "🌐  Landing Page": "Landing Page",
         "📊  Dashboard": "Dashboard",
         "📈  Consumption Analytics": "Consumption Analytics",
         "🤖  ML Forecasting": "ML Forecasting",
@@ -66,7 +65,7 @@ else:
         "🏠  About": "About",
     }
 
-    default_index = 1
+    default_index = 0
     if "nav_selection" in st.session_state and st.session_state["nav_selection"] in list(PAGES.keys()):
         default_index = list(PAGES.keys()).index(st.session_state["nav_selection"])
 
@@ -100,10 +99,6 @@ else:
         render_theme_selector()
 
     page_name = PAGES[selected]
-
-    if page_name == "Landing Page":
-        st.session_state["active_view"] = "landing"
-        st.rerun()
 
     render_main_topbar(page_name)
 
