@@ -134,10 +134,10 @@ def render_analytics():
     )
     st.plotly_chart(fig_trend, width="stretch")
 
-    # ── Row 3: Monthly Consumption Bar Chart & MoM Analysis ────────────────────
-    col_mom_bar, col_mom_waterfall = st.columns(2)
+    # ── Row 3: Monthly Consumption & Seasonal Breakdown ──────────────────────
+    col_mon, col_season = st.columns(2)
 
-    with col_mom_bar:
+    with col_mon:
         st.subheader("Monthly Consumption (kWh)")
         if not mom_df.empty:
             fig_mon = go.Figure(go.Bar(
@@ -153,30 +153,6 @@ def render_analytics():
             fig_mon.update_xaxes(tickangle=-30)
             st.plotly_chart(fig_mon, width="stretch")
 
-    with col_mom_waterfall:
-        st.subheader("Month-over-Month (% Change)")
-        if not mom_df.empty and len(mom_df) > 1:
-            mom_filtered = mom_df.iloc[1:].copy()
-            bar_colors = [
-                colors["danger"] if pct > 0 else colors["success"]
-                for pct in mom_filtered["mom_pct_change"]
-            ]
-            fig_pct = go.Figure(go.Bar(
-                x=mom_filtered["month_name"],
-                y=mom_filtered["mom_pct_change"],
-                marker_color=bar_colors,
-                text=[f"{p:+.1f}%" for p in mom_filtered["mom_pct_change"]],
-                textposition="outside",
-                hovertemplate="<b>%{x}</b><br>MoM Change: %{y:+.1f}%<extra></extra>",
-            ))
-            fig_pct.add_hline(y=0, line_dash="solid", line_color="rgba(150,150,150,0.5)")
-            apply_plotly_layout(fig_pct, height=320, xaxis_title="Month", yaxis_title="% Increase / Decrease")
-            fig_pct.update_xaxes(tickangle=-30)
-            st.plotly_chart(fig_pct, width="stretch")
-
-    # ── Row 4: Seasonal Breakdown & Consumption Distribution ───────────────────
-    col_season, col_dist = st.columns(2)
-
     with col_season:
         st.subheader("Seasonal Consumption Distribution")
         if not seasonal_df.empty:
@@ -187,9 +163,12 @@ def render_analytics():
                 color_discrete_sequence=[colors["primary"], colors["secondary"], colors["accent"], colors["info"]],
                 hole=0.4,
             )
-            apply_plotly_layout(fig_season, height=300, margin=dict(l=10, r=10, t=20, b=20))
+            apply_plotly_layout(fig_season, height=320, margin=dict(l=10, r=10, t=20, b=20))
             fig_season.update_traces(textposition="inside", textinfo="percent+label")
             st.plotly_chart(fig_season, width="stretch")
+
+    # ── Row 4: Value Distribution & Category Breakdown ───────────────────────
+    col_dist, col_cat = st.columns(2)
 
     with col_dist:
         st.subheader("Consumption Value Distribution")
@@ -204,6 +183,20 @@ def render_analytics():
         ))
         apply_plotly_layout(fig_dist, height=300, xaxis_title="kWh Bins", yaxis_title="Frequency")
         st.plotly_chart(fig_dist, width="stretch")
+
+    with col_cat:
+        st.subheader("Consumption by Category")
+        if not category_df.empty:
+            fig_cat = px.pie(
+                category_df,
+                names="category",
+                values="total_kwh",
+                color_discrete_sequence=px.colors.qualitative.Plotly,
+                hole=0.4,
+            )
+            apply_plotly_layout(fig_cat, height=300, margin=dict(l=10, r=10, t=20, b=20))
+            fig_cat.update_traces(textposition="inside", textinfo="percent+label")
+            st.plotly_chart(fig_cat, width="stretch")
 
     # ── Row 5: Peak Consumption Audit Table ───────────────────────────────────
     st.subheader("Peak Consumption Records (Top 5 Periods)")
