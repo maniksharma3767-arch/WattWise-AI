@@ -25,6 +25,8 @@ PLOTLY_PALETTE = {
         "accent": "#B66A0A",
         "danger": "#C53955",
         "info": "#3B82F6",
+        "warning": "#D97706",
+        "success": "#16816F",
     },
     "dark": {
         "text": "#F3F5FF",
@@ -35,6 +37,8 @@ PLOTLY_PALETTE = {
         "accent": "#F7B955",
         "danger": "#FB8DA0",
         "info": "#74B5FF",
+        "warning": "#F59E0B",
+        "success": "#60D8BD",
     },
     "neutral": {
         "text": "#28314A",
@@ -45,6 +49,8 @@ PLOTLY_PALETTE = {
         "accent": "#C47810",
         "danger": "#D0526C",
         "info": "#4A90E2",
+        "warning": "#E69500",
+        "success": "#16816F",
     },
 }
 

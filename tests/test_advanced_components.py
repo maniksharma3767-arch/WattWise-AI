@@ -119,6 +119,28 @@ class TestAnomalyDetection(unittest.TestCase):
         self.assertEqual(res["status"], "insufficient_data")
         self.assertTrue(res["anomalies"].empty)
 
+    def test_anomaly_sensitivity_threshold(self):
+        # Higher threshold should yield equal or fewer anomalies
+        strict_res = detect_anomalies(self.df, z_threshold_high=2.8, z_threshold_low=-2.8)
+        sensitive_res = detect_anomalies(self.df, z_threshold_high=1.2, z_threshold_low=-1.2)
+        self.assertLessEqual(strict_res["counts"]["total_anomalies"], sensitive_res["counts"]["total_anomalies"])
+        self.assertIn("peak_spike_kwh", strict_res["counts"])
+
+    def test_anomaly_defensive_handling(self):
+        # Missing columns
+        bad_df = pd.DataFrame({"random_col": [1, 2, 3]})
+        res = detect_anomalies(bad_df)
+        self.assertEqual(res["status"], "missing_columns")
+
+        # Dirty data with strings and NaNs
+        dirty_df = pd.DataFrame({
+            "date": ["2026-01-01", "2026-01-02", "invalid_date", "2026-01-04", "2026-01-05"],
+            "kwh": [10.0, "bad_num", 15.0, 12.0, 95.0]
+        })
+        res_dirty = detect_anomalies(dirty_df)
+        # Drops invalid rows (remaining: 3 valid rows), executes cleanly
+        self.assertIn(res_dirty["status"], ["ok", "insufficient_data"])
+
 
 class TestConsumptionAnalytics(unittest.TestCase):
     """Component 3: Pandas & NumPy Analytics Validation"""

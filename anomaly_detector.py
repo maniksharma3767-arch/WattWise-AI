@@ -20,13 +20,20 @@ Z_SCORE_HIGH_THRESHOLD = 1.8
 Z_SCORE_LOW_THRESHOLD = -1.8
 
 
-def detect_anomalies(df: pd.DataFrame, method: str = "combined") -> dict:
+def detect_anomalies(
+    df: pd.DataFrame,
+    method: str = "combined",
+    z_threshold_high: float = Z_SCORE_HIGH_THRESHOLD,
+    z_threshold_low: float = Z_SCORE_LOW_THRESHOLD,
+) -> dict:
     """
     Detect unusual electricity consumption records using Statistical and/or Isolation Forest methods.
 
     Args:
         df: DataFrame with at least: date, kwh
         method: 'combined' | 'statistical' | 'isolation_forest'
+        z_threshold_high: Z-score threshold for upper spike anomalies (default +1.8σ)
+        z_threshold_low: Z-score threshold for lower dip anomalies (default -1.8σ)
 
     Returns:
         dict with:
@@ -35,21 +42,56 @@ def detect_anomalies(df: pd.DataFrame, method: str = "combined") -> dict:
           - low_anomalies: DataFrame of unusually low records
           - full_df: complete DataFrame with z-scores, thresholds, and ML scores
           - method: description of method
-          - status: 'ok' | 'insufficient_data'
+          - status: 'ok' | 'insufficient_data' | 'missing_columns'
           - message: human-readable summary
           - stats: dictionary of global statistics
-          - counts: summary counts (total, high, low, agreement)
+          - counts: summary counts (total, high, low, agreement, peak_spike_kwh)
     """
-    if df is None or df.empty:
+    if df is None or not isinstance(df, pd.DataFrame) or df.empty:
         return _insufficient(0)
 
     df = df.copy()
-    df["date"] = pd.to_datetime(df["date"])
+
+    # Normalize column names case-insensitively
+    cols_lower = {str(c).lower().strip(): c for c in df.columns}
+    if "date" in cols_lower and cols_lower["date"] != "date":
+        df = df.rename(columns={cols_lower["date"]: "date"})
+    if "kwh" in cols_lower and cols_lower["kwh"] != "kwh":
+        df = df.rename(columns={cols_lower["kwh"]: "kwh"})
+
+    if "date" not in df.columns or "kwh" not in df.columns:
+        return {
+            "anomalies": pd.DataFrame(),
+            "high_anomalies": pd.DataFrame(),
+            "low_anomalies": pd.DataFrame(),
+            "full_df": pd.DataFrame(),
+            "method": "None",
+            "status": "missing_columns",
+            "message": "Uploaded data is missing required 'date' or 'kwh' columns.",
+            "stats": {},
+            "counts": {
+                "total_anomalies": 0,
+                "high_alerts": 0,
+                "low_alerts": 0,
+                "method_agreement": 0,
+                "total_records": 0,
+                "peak_spike_kwh": 0.0,
+            },
+        }
+
+    # Defensive parsing of date and kwh
+    df["date"] = pd.to_datetime(df["date"], errors="coerce")
+    df["kwh"] = pd.to_numeric(df["kwh"], errors="coerce")
+    df = df.dropna(subset=["date", "kwh"])
     df = df.sort_values("date").reset_index(drop=True)
     n = len(df)
 
     if n < 3:
         return _insufficient(n)
+
+    # Resolve dynamic threshold boundaries
+    z_high = abs(float(z_threshold_high)) if z_threshold_high else Z_SCORE_HIGH_THRESHOLD
+    z_low = -abs(float(z_threshold_low)) if z_threshold_low else Z_SCORE_LOW_THRESHOLD
 
     # ── 1. Statistical Analysis (Rolling & Global Z-Score) ─────────────────────
     global_mean = float(df["kwh"].mean())
@@ -66,18 +108,18 @@ def detect_anomalies(df: pd.DataFrame, method: str = "combined") -> dict:
         df["roll_mean"] = global_mean
         df["roll_std"] = global_std if global_std > 0 else 1.0
 
-    safe_std = df["roll_std"].replace(0, 1.0)
+    safe_std = df["roll_std"].replace(0, 1.0).fillna(1.0)
     df["z_score"] = (df["kwh"] - df["roll_mean"]) / safe_std
-    df["threshold_high"] = df["roll_mean"] + Z_SCORE_HIGH_THRESHOLD * safe_std
-    df["threshold_low"] = np.maximum(0.0, df["roll_mean"] + Z_SCORE_LOW_THRESHOLD * safe_std)
+    df["threshold_high"] = df["roll_mean"] + z_high * safe_std
+    df["threshold_low"] = np.maximum(0.0, df["roll_mean"] + z_low * safe_std)
     df["deviation_pct"] = np.where(
         df["roll_mean"] > 0,
         ((df["kwh"] - df["roll_mean"]) / df["roll_mean"] * 100).round(1),
         0.0
     )
 
-    df["stat_high"] = df["z_score"] > Z_SCORE_HIGH_THRESHOLD
-    df["stat_low"] = df["z_score"] < Z_SCORE_LOW_THRESHOLD
+    df["stat_high"] = df["z_score"] > z_high
+    df["stat_low"] = df["z_score"] < z_low
     df["stat_anomaly"] = df["stat_high"] | df["stat_low"]
 
     # ── 2. Machine Learning: Isolation Forest ─────────────────────────────────
@@ -129,12 +171,12 @@ def detect_anomalies(df: pd.DataFrame, method: str = "combined") -> dict:
         if r["stat_high"]:
             reasons.append(
                 f"Statistically high: {r['kwh']:.1f} kWh is +{r['deviation_pct']:.1f}% above "
-                f"recent average ({r['roll_mean']:.1f} kWh) with Z-score of {r['z_score']:.2f} (>+{Z_SCORE_HIGH_THRESHOLD}σ)."
+                f"recent average ({r['roll_mean']:.1f} kWh) with Z-score of {r['z_score']:.2f} (>+{z_high:.1f}σ)."
             )
         elif r["stat_low"]:
             reasons.append(
                 f"Statistically low: {r['kwh']:.1f} kWh is {r['deviation_pct']:.1f}% below "
-                f"recent average ({r['roll_mean']:.1f} kWh) with Z-score of {r['z_score']:.2f} (<{Z_SCORE_LOW_THRESHOLD}σ)."
+                f"recent average ({r['roll_mean']:.1f} kWh) with Z-score of {r['z_score']:.2f} (<{z_low:.1f}σ)."
             )
         if r.get("iforest_anomaly", False):
             reasons.append(
@@ -149,6 +191,7 @@ def detect_anomalies(df: pd.DataFrame, method: str = "combined") -> dict:
     low_anomalies = df[df["alert_type"] == "Low Usage"].copy().reset_index(drop=True)
 
     agreement_count = int((df["stat_anomaly"] & df["iforest_anomaly"]).sum())
+    peak_spike = float(high_anomalies["kwh"].max()) if not high_anomalies.empty else 0.0
 
     stats = {
         "global_mean": round(global_mean, 2),
@@ -164,6 +207,7 @@ def detect_anomalies(df: pd.DataFrame, method: str = "combined") -> dict:
         "low_alerts": len(low_anomalies),
         "method_agreement": agreement_count,
         "total_records": n,
+        "peak_spike_kwh": round(peak_spike, 1),
     }
 
     return {
@@ -174,7 +218,7 @@ def detect_anomalies(df: pd.DataFrame, method: str = "combined") -> dict:
         "high_anomalies": high_anomalies,
         "low_anomalies": low_anomalies,
         "full_df": df,
-        "method": f"Dual Detection: Statistical (Z-Score ±{Z_SCORE_HIGH_THRESHOLD}σ) + ML (Isolation Forest)",
+        "method": f"Dual Detection: Statistical (Z-Score ±{z_high:.1f}σ) + ML (Isolation Forest)",
         "status": "ok",
         "message": (
             f"Analyzed {n} records. Identified {len(anomalies)} unusual consumption period(s) "
@@ -200,5 +244,12 @@ def _insufficient(n: int = 0) -> dict:
             "Please record additional consumption data to establish an operational baseline."
         ),
         "stats": {},
-        "counts": {"total_anomalies": 0, "high_alerts": 0, "low_alerts": 0, "method_agreement": 0},
+        "counts": {
+            "total_anomalies": 0,
+            "high_alerts": 0,
+            "low_alerts": 0,
+            "method_agreement": 0,
+            "total_records": n,
+            "peak_spike_kwh": 0.0,
+        },
     }
