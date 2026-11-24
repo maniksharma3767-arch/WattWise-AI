@@ -25,7 +25,7 @@ st.set_page_config(
 )
 
 import database as db
-from ui.components import render_main_topbar
+from ui.components import render_main_topbar, render_theme_selector
 from ui.theme import init_theme, inject_global_styles, inject_theme_bridge
 
 db.initialize_database()
@@ -74,10 +74,17 @@ with st.sidebar:
         label_visibility="collapsed",
     )
 
+    st.markdown(
+        '<div class="sidebar-theme-wrapper">'
+        '<div class="sidebar-theme-label">Theme</div>'
+        '</div>',
+        unsafe_allow_html=True,
+    )
+    render_theme_selector()
+
 page_name = PAGES[selected]
 
 render_main_topbar(page_name)
-inject_theme_bridge()
 
 if page_name == "About":
     render_about()

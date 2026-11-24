@@ -50,13 +50,11 @@ PLOTLY_PALETTE = {
 
 
 def init_theme() -> None:
-    """Load theme preference from query params or default to system."""
-    if THEME_PREF_KEY in st.session_state:
-        return
+    """Load theme preference from query params or session state, defaulting to system."""
     qp = st.query_params.get("theme")
     if qp in VALID_THEME_PREFS:
         st.session_state[THEME_PREF_KEY] = qp
-    else:
+    elif THEME_PREF_KEY not in st.session_state:
         st.session_state[THEME_PREF_KEY] = "system"
 
 
@@ -70,6 +68,116 @@ def set_theme_pref(pref: str) -> None:
         return
     st.session_state[THEME_PREF_KEY] = pref
     st.query_params["theme"] = pref
+
+
+THEME_CSS_VARS = {
+    "light": """
+:root, html, body, .stApp {
+    --ww-page: #f7f8fc !important;
+    --ww-surface: #ffffff !important;
+    --ww-surface-muted: #f1f3f9 !important;
+    --ww-surface-hover: #f7f6ff !important;
+    --ww-text: #17203a !important;
+    --ww-text-muted: #64708b !important;
+    --ww-border: #e3e7f0 !important;
+    --ww-border-strong: #cbd2e1 !important;
+    --ww-primary: #4f46e5 !important;
+    --ww-primary-strong: #4338ca !important;
+    --ww-primary-soft: #eeedff !important;
+    --ww-accent: #0f9e9a !important;
+    --ww-accent-soft: #e3f8f6 !important;
+    --ww-warning: #b66a0a !important;
+    --ww-warning-soft: #fff4e5 !important;
+    --ww-danger: #c53955 !important;
+    --ww-danger-soft: #fff0f3 !important;
+    --ww-success: #16816f !important;
+    --ww-success-soft: #e7f7f3 !important;
+    --ww-shadow: 0 1px 2px rgba(20, 27, 53, .03), 0 10px 28px rgba(20, 27, 53, .06) !important;
+    --ww-shadow-hover: 0 14px 34px rgba(48, 42, 120, .12) !important;
+    --ww-hero: linear-gradient(118deg, #171d42 0%, #30307a 58%, #5750c8 100%) !important;
+}
+""",
+    "dark": """
+:root, html, body, .stApp {
+    --ww-page: #0d1124 !important;
+    --ww-surface: #171d35 !important;
+    --ww-surface-muted: #202842 !important;
+    --ww-surface-hover: #20284c !important;
+    --ww-text: #f3f5ff !important;
+    --ww-text-muted: #aeb8d2 !important;
+    --ww-border: #2b3454 !important;
+    --ww-border-strong: #43507a !important;
+    --ww-primary: #918cff !important;
+    --ww-primary-strong: #aaa5ff !important;
+    --ww-primary-soft: #29265d !important;
+    --ww-accent: #48d6cf !important;
+    --ww-accent-soft: #123d44 !important;
+    --ww-warning: #f7b955 !important;
+    --ww-warning-soft: #3c2d15 !important;
+    --ww-danger: #fb8da0 !important;
+    --ww-danger-soft: #442132 !important;
+    --ww-success: #60d8bd !important;
+    --ww-success-soft: #123c39 !important;
+    --ww-shadow: 0 4px 20px rgba(0, 0, 0, .22) !important;
+    --ww-shadow-hover: 0 16px 36px rgba(0, 0, 0, .32) !important;
+    --ww-hero: linear-gradient(118deg, #171b3a 0%, #2c276a 58%, #5149c1 100%) !important;
+}
+""",
+    "system": """
+@media (prefers-color-scheme: dark) {
+    :root, html, body, .stApp {
+        --ww-page: #0d1124 !important;
+        --ww-surface: #171d35 !important;
+        --ww-surface-muted: #202842 !important;
+        --ww-surface-hover: #20284c !important;
+        --ww-text: #f3f5ff !important;
+        --ww-text-muted: #aeb8d2 !important;
+        --ww-border: #2b3454 !important;
+        --ww-border-strong: #43507a !important;
+        --ww-primary: #918cff !important;
+        --ww-primary-strong: #aaa5ff !important;
+        --ww-primary-soft: #29265d !important;
+        --ww-accent: #48d6cf !important;
+        --ww-accent-soft: #123d44 !important;
+        --ww-warning: #f7b955 !important;
+        --ww-warning-soft: #3c2d15 !important;
+        --ww-danger: #fb8da0 !important;
+        --ww-danger-soft: #442132 !important;
+        --ww-success: #60d8bd !important;
+        --ww-success-soft: #123c39 !important;
+        --ww-shadow: 0 4px 20px rgba(0, 0, 0, .22) !important;
+        --ww-shadow-hover: 0 16px 36px rgba(0, 0, 0, .32) !important;
+        --ww-hero: linear-gradient(118deg, #171b3a 0%, #2c276a 58%, #5149c1 100%) !important;
+    }
+}
+@media (prefers-color-scheme: light) {
+    :root, html, body, .stApp {
+        --ww-page: #f7f8fc !important;
+        --ww-surface: #ffffff !important;
+        --ww-surface-muted: #f1f3f9 !important;
+        --ww-surface-hover: #f7f6ff !important;
+        --ww-text: #17203a !important;
+        --ww-text-muted: #64708b !important;
+        --ww-border: #e3e7f0 !important;
+        --ww-border-strong: #cbd2e1 !important;
+        --ww-primary: #4f46e5 !important;
+        --ww-primary-strong: #4338ca !important;
+        --ww-primary-soft: #eeedff !important;
+        --ww-accent: #0f9e9a !important;
+        --ww-accent-soft: #e3f8f6 !important;
+        --ww-warning: #b66a0a !important;
+        --ww-warning-soft: #fff4e5 !important;
+        --ww-danger: #c53955 !important;
+        --ww-danger-soft: #fff0f3 !important;
+        --ww-success: #16816f !important;
+        --ww-success-soft: #e7f7f3 !important;
+        --ww-shadow: 0 1px 2px rgba(20, 27, 53, .03), 0 10px 28px rgba(20, 27, 53, .06) !important;
+        --ww-shadow-hover: 0 14px 34px rgba(48, 42, 120, .12) !important;
+        --ww-hero: linear-gradient(118deg, #171d42 0%, #30307a 58%, #5750c8 100%) !important;
+    }
+}
+"""
+}
 
 
 def chart_palette() -> dict[str, str]:
@@ -124,15 +232,16 @@ def inject_global_styles() -> None:
     css_path = os.path.join(os.path.dirname(__file__), "styles.css")
     with open(css_path, encoding="utf-8") as fh:
         css = fh.read()
+    pref = get_theme_pref()
+    theme_css = THEME_CSS_VARS.get(pref, THEME_CSS_VARS["system"])
     st.markdown(
-        """
+        f"""
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-"""
-        + css
-        + """
+{css}
+{theme_css}
 </style>
 """,
         unsafe_allow_html=True,
@@ -147,50 +256,41 @@ def inject_theme_bridge() -> None:
         f"""
 <script>
 (function () {{
-  const pref = {pref_json};
-  const root = window.parent.document.documentElement;
-  const app = window.parent.document.querySelector(".stApp");
-
-  function resolved() {{
-    if (pref === "system") {{
-      return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-    }}
-    return pref;
-  }}
-
-  function validPref(v) {{
-    return v === "light" || v === "dark" || v === "system";
-  }}
-
-  function applyTheme() {{
-    const r = resolved();
-    root.setAttribute("data-theme-pref", pref);
-    root.setAttribute("data-theme", r);
-    if (app) {{
-      app.setAttribute("data-theme-pref", pref);
-      app.setAttribute("data-theme", r);
-    }}
-    try {{
-      window.parent.localStorage.setItem("{LOCAL_STORAGE_KEY}", pref);
-    }} catch (e) {{}}
-  }}
-
   try {{
-    const stored = window.parent.localStorage.getItem("{LOCAL_STORAGE_KEY}");
-    const hasQuery = window.parent.location.search.indexOf("theme=") >= 0;
-    if (stored && validPref(stored) && !hasQuery && stored !== pref) {{
-      const url = new URL(window.parent.location.href);
-      url.searchParams.set("theme", stored);
-      window.parent.location.replace(url.toString());
-      return;
+    const pref = {pref_json};
+    const parentWin = window.parent;
+    if (!parentWin || !parentWin.document) return;
+    const root = parentWin.document.documentElement;
+    const app = parentWin.document.querySelector(".stApp");
+
+    function resolved() {{
+      if (pref === "system") {{
+        return parentWin.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }}
+      return pref;
+    }}
+
+    function applyTheme() {{
+      const r = resolved();
+      if (root) {{
+        root.setAttribute("data-theme-pref", pref);
+        root.setAttribute("data-theme", r);
+      }}
+      if (app) {{
+        app.setAttribute("data-theme-pref", pref);
+        app.setAttribute("data-theme", r);
+      }}
+      try {{
+        parentWin.localStorage.setItem("{LOCAL_STORAGE_KEY}", pref);
+      }} catch (e) {{}}
+    }}
+
+    applyTheme();
+
+    if (pref === "system") {{
+      parentWin.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
     }}
   }} catch (e) {{}}
-
-  applyTheme();
-
-  if (pref === "system") {{
-    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
-  }}
 }})();
 </script>
 """,

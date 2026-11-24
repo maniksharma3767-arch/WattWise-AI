@@ -8,52 +8,56 @@ import streamlit as st
 
 from ui.theme import VALID_THEME_PREFS, get_theme_pref, set_theme_pref
 
-THEME_LABELS = ["Light", "Dark", "System"]
-THEME_VALUES = ["light", "dark", "system"]
+THEME_OPTIONS = ["system", "light", "dark"]
+THEME_LABELS = {
+    "system": "💻 System",
+    "light": "☀️ Light",
+    "dark": "🌙 Dark",
+}
+
+
+def on_theme_change() -> None:
+    """Callback when theme selectbox changes."""
+    selected_val = st.session_state.get("ww_theme_selector")
+    if selected_val in VALID_THEME_PREFS:
+        set_theme_pref(selected_val)
 
 
 def render_theme_selector() -> None:
-    """Horizontal theme control; updates session state and query params."""
+    """Selection form for theme control; updates session state and query params."""
     current = get_theme_pref()
-    try:
-        index = THEME_VALUES.index(current)
-    except ValueError:
-        index = 2
+    if current not in THEME_OPTIONS:
+        current = "system"
 
-    choice = st.radio(
+    if "ww_theme_selector" not in st.session_state or st.session_state["ww_theme_selector"] != current:
+        st.session_state["ww_theme_selector"] = current
+
+    st.selectbox(
         "Theme",
-        THEME_LABELS,
-        index=index,
-        horizontal=True,
-        label_visibility="collapsed",
+        options=THEME_OPTIONS,
+        format_func=lambda x: THEME_LABELS.get(x, x.title()),
         key="ww_theme_selector",
-        help="Light, Dark, or match your system appearance (System).",
+        on_change=on_theme_change,
+        label_visibility="collapsed",
+        help="Select Light, Dark, or System mode",
     )
-    new_pref = THEME_VALUES[THEME_LABELS.index(choice)]
-    if new_pref != current and new_pref in VALID_THEME_PREFS:
-        set_theme_pref(new_pref)
-        st.rerun()
 
 
 def render_main_topbar(page_title: str) -> None:
-    """Application top bar with page context and theme selector."""
-    col_brand, col_theme = st.columns([5, 3])
-    with col_brand:
-        st.markdown(
-            f'<div class="ww-topbar">'
-            f'<div class="ww-topbar-brand">'
-            f'<span class="ww-topbar-logo">⚡</span>'
-            f'<div>'
-            f'<p class="ww-topbar-app">WattWise</p>'
-            f'<p class="ww-topbar-page">{page_title}</p>'
-            f'</div>'
-            f'</div>'
-            f'</div>',
-            unsafe_allow_html=True,
-        )
-    with col_theme:
-        render_theme_selector()
-    st.markdown("<div class='ww-topbar-divider'></div>", unsafe_allow_html=True)
+    """Application top bar with page context."""
+    st.markdown(
+        f'<div class="ww-topbar">'
+        f'<div class="ww-topbar-brand">'
+        f'<span class="ww-topbar-logo">⚡</span>'
+        f'<div>'
+        f'<p class="ww-topbar-app">WattWise</p>'
+        f'<p class="ww-topbar-page">{page_title}</p>'
+        f'</div>'
+        f'</div>'
+        f'</div>'
+        f'<div class="ww-topbar-divider"></div>',
+        unsafe_allow_html=True,
+    )
 
 
 def page_header(
