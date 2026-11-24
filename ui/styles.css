@@ -105,6 +105,93 @@ html, body, .stApp, button, input, textarea, [role="tab"] {
 transition: background-color .2s var(--ww-ease), color .2s var(--ww-ease), border-color .2s var(--ww-ease);
 }
 header[data-testid="stHeader"] { background: transparent !important; }
+
+/* Sidebar Collapse Button (when sidebar is OPEN - collapse arrow inside sidebar) */
+[data-testid="stSidebarCollapseButton"],
+section[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] {
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+[data-testid="stSidebarCollapseButton"] button,
+section[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] button {
+    visibility: visible !important;
+    opacity: 1 !important;
+    color: #ffffff !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    border-radius: 8px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transition: all 0.2s ease !important;
+}
+
+[data-testid="stSidebarCollapseButton"] button:hover,
+section[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] button:hover {
+    background: rgba(255, 255, 255, 0.18) !important;
+    border-color: rgba(255, 255, 255, 0.4) !important;
+}
+
+[data-testid="stSidebarCollapseButton"] button *,
+[data-testid="stSidebarCollapseButton"] span,
+[data-testid="stSidebarCollapseButton"] svg,
+section[data-testid="stSidebar"] [data-testid="stSidebarCollapseButton"] * {
+    color: #ffffff !important;
+    fill: #ffffff !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+/* Sidebar Expand Button (when sidebar is COLLAPSED - expand arrow on main page) */
+[data-testid="stExpandSidebarButton"],
+[data-testid="stSidebarCollapsedControl"],
+header [data-testid="stExpandSidebarButton"],
+div[data-testid="stSidebarCollapsedControl"] {
+    visibility: visible !important;
+    opacity: 1 !important;
+    display: inline-flex !important;
+}
+
+[data-testid="stExpandSidebarButton"] button,
+[data-testid="stSidebarCollapsedControl"] button,
+header [data-testid="stExpandSidebarButton"] button {
+    visibility: visible !important;
+    opacity: 1 !important;
+    background: var(--ww-surface) !important;
+    border: 1px solid var(--ww-border-strong) !important;
+    border-radius: 8px !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12) !important;
+    color: var(--ww-text) !important;
+    transition: all 0.2s ease !important;
+}
+
+[data-testid="stExpandSidebarButton"] button:hover,
+[data-testid="stSidebarCollapsedControl"] button:hover,
+header [data-testid="stExpandSidebarButton"] button:hover {
+    background: var(--ww-primary-soft) !important;
+    border-color: var(--ww-primary) !important;
+    box-shadow: 0 4px 14px rgba(79, 70, 229, 0.25) !important;
+}
+
+[data-testid="stExpandSidebarButton"] button *,
+[data-testid="stSidebarCollapsedControl"] button *,
+header [data-testid="stExpandSidebarButton"] button *,
+[data-testid="stExpandSidebarButton"] span,
+[data-testid="stExpandSidebarButton"] svg,
+[data-testid="stSidebarCollapsedControl"] span,
+[data-testid="stSidebarCollapsedControl"] svg {
+    color: var(--ww-text) !important;
+    fill: var(--ww-text) !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+[data-testid="stExpandSidebarButton"] button:hover *,
+[data-testid="stSidebarCollapsedControl"] button:hover * {
+    color: var(--ww-primary) !important;
+    fill: var(--ww-primary) !important;
+}
 h1, h2, h3, h4, h5, h6, p, label, [data-testid="stMarkdownContainer"] { color: var(--ww-text); }
 h1, h2, h3, h4 { letter-spacing: -.025em; }
 div[data-testid="stMainBlockContainer"], .main .block-container {

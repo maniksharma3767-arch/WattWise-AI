@@ -234,6 +234,8 @@ def inject_global_styles() -> None:
         css = fh.read()
     pref = get_theme_pref()
     theme_css = THEME_CSS_VARS.get(pref, THEME_CSS_VARS["system"])
+    full_css = css + "\n" + theme_css
+    clean_css = "\n".join(line for line in full_css.splitlines() if line.strip())
     st.markdown(
         f"""
 <link rel="preconnect" href="https://fonts.googleapis.com">
