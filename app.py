@@ -36,6 +36,7 @@ inject_global_styles()
 
 from views.about import render_about
 from views.add_consumption import render_add_consumption
+from views.analytics_page import render_analytics
 from views.anomaly_detection import render_anomaly_detection
 from views.appliance_analyzer import render_appliance_analyzer
 from views.bill_estimator import render_bill_estimator
@@ -47,12 +48,13 @@ from views.reports import render_reports
 PAGES = {
     "🏠  About": "About",
     "📊  Dashboard": "Dashboard",
-    "➕  Add Consumption Data": "Add Consumption Data",
-    "💰  Bill Estimator": "Bill Estimator",
-    "🔌  Appliance Analyzer": "Appliance Analyzer",
-    "🤖  ML Prediction": "ML Prediction",
+    "📈  Consumption Analytics": "Consumption Analytics",
+    "🤖  ML Forecasting": "ML Forecasting",
     "🚨  Anomaly Detection": "Anomaly Detection",
-    "💡  Energy Recommendations": "Energy Recommendations",
+    "🔌  Appliance Intelligence": "Appliance Intelligence",
+    "💡  Energy Optimization": "Energy Optimization",
+    "💰  Bill Estimator": "Bill Estimator",
+    "➕  Add Consumption Data": "Add Consumption Data",
     "📋  Reports & Data": "Reports & Data",
 }
 
@@ -92,17 +94,19 @@ if page_name == "About":
     render_about()
 elif page_name == "Dashboard":
     render_dashboard()
-elif page_name == "Add Consumption Data":
-    render_add_consumption()
-elif page_name == "Bill Estimator":
-    render_bill_estimator()
-elif page_name == "Appliance Analyzer":
-    render_appliance_analyzer()
-elif page_name == "ML Prediction":
+elif page_name == "Consumption Analytics":
+    render_analytics()
+elif page_name == "ML Forecasting":
     render_prediction()
 elif page_name == "Anomaly Detection":
     render_anomaly_detection()
-elif page_name == "Energy Recommendations":
+elif page_name == "Appliance Intelligence":
+    render_appliance_analyzer()
+elif page_name == "Energy Optimization":
     render_recommendations()
+elif page_name == "Bill Estimator":
+    render_bill_estimator()
+elif page_name == "Add Consumption Data":
+    render_add_consumption()
 elif page_name == "Reports & Data":
     render_reports()

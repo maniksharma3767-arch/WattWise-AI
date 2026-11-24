@@ -166,23 +166,38 @@ def calculate_appliance_energy(power_watts: float, hours_per_day: float,
 def enrich_appliances_with_energy(df: pd.DataFrame, tariff: float = 6.5,
                                     days: int = 30) -> pd.DataFrame:
     """
-    Add energy and cost columns to an appliance DataFrame.
+    Add energy, cost, and contribution columns to an appliance DataFrame.
+
+    Formula: Energy (kWh) = (Power in Watts × Quantity × Daily Usage Hours × Days Used) / 1000
 
     Args:
-        df: DataFrame with columns: power_watts, hours_per_day, quantity
+        df: DataFrame with columns: power_watts, hours_per_day, quantity, optional days_per_month
         tariff: ₹ per kWh
-        days: Number of days for calculation
+        days: Fallback number of days for calculation if days_per_month not present
 
     Returns:
-        DataFrame with additional columns: daily_kwh, monthly_kwh, monthly_cost
+        DataFrame with additional columns: daily_kwh, monthly_kwh, monthly_cost, pct_share, rank
     """
     if df.empty:
         return df
 
     df = df.copy()
-    df["daily_kwh"] = (df["power_watts"] * df["hours_per_day"] * df["quantity"]) / 1000
-    df["monthly_kwh"] = (df["daily_kwh"] * days).round(2)
+    if "days_per_month" in df.columns:
+        usage_days = df["days_per_month"].fillna(days)
+    else:
+        usage_days = days
+
+    df["daily_kwh"] = (df["power_watts"] * df["hours_per_day"] * df["quantity"]) / 1000.0
+    df["monthly_kwh"] = ((df["power_watts"] * df["hours_per_day"] * df["quantity"] * usage_days) / 1000.0).round(2)
     df["monthly_cost"] = (df["monthly_kwh"] * tariff).round(2)
     df["daily_kwh"] = df["daily_kwh"].round(3)
+
+    total_kwh = df["monthly_kwh"].sum()
+    if total_kwh > 0:
+        df["pct_share"] = ((df["monthly_kwh"] / total_kwh) * 100).round(1)
+    else:
+        df["pct_share"] = 0.0
+
+    df["rank"] = df["monthly_kwh"].rank(ascending=False, method="min").astype(int)
 
     return df

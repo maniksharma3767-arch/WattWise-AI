@@ -1,197 +1,192 @@
 """
-pages/anomaly_detection.py — WattWise Anomaly Detection Page
-Shows statistical analysis to identify unusually high consumption periods.
+views/anomaly_detection.py — WattWise Anomaly Detection & Usage Monitoring Page
+Dual-engine anomaly detection using Statistical (Rolling Z-Score) and Machine Learning (Isolation Forest).
+Identifies high-consumption spikes and unusually low readings with explainable diagnostic indicators.
 """
+
+from __future__ import annotations
 
 import streamlit as st
 import plotly.graph_objects as go
-import plotly.express as px
 import pandas as pd
 import sys
 import os
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 import database as db
-from anomaly_detector import detect_anomalies, Z_SCORE_THRESHOLD
+from anomaly_detector import detect_anomalies, Z_SCORE_HIGH_THRESHOLD, Z_SCORE_LOW_THRESHOLD
 from ui.components import page_header
 from ui.theme import apply_plotly_layout, chart_palette
 
 
 def render_anomaly_detection():
     page_header(
-        "",
-        "Unusual Consumption Detection",
-        "Rolling Z-score analysis for unusually high electricity usage.",
+        "🚨",
+        "Unusual Usage & Anomaly Detection",
+        "Statistical (Rolling Z-Score) and Machine Learning (Isolation Forest) anomaly identification.",
+        badge="Dual-Engine Detection",
     )
     colors = chart_palette()
 
     st.info(
-        "**Disclaimer:** These are statistical anomaly indicators based on your "
-        "historical consumption patterns. They are **not** confirmed electrical faults, "
-        "meter errors, or equipment failures. Use them as a starting point for investigation."
+        "**Engineering Note & Disclaimer:** Detected anomalies represent **statistical and behavioral divergence indicators** "
+        "calculated against your historical baseline. They are **not** accusations of electricity theft or verified electrical equipment faults. "
+        "They are designed to prompt targeted investigation."
     )
 
     df = db.get_all_consumption()
 
     if df.empty:
-        st.warning("No consumption data found. Add records or load sample data first.")
+        st.warning("No consumption data available. Please add records or load sample data from **Reports & Data**.")
         return
 
     df["date"] = pd.to_datetime(df["date"])
+    df = df.sort_values("date").reset_index(drop=True)
     n = len(df)
 
-    # ── Run Anomaly Detection ──────────────────────────────────────────────────
-    result = detect_anomalies(df)
+    # ── Detection Method Selector ────────────────────────────────────────────
+    col_sel, col_mode = st.columns([2, 2])
+    with col_sel:
+        engine_choice = st.radio(
+            "Anomaly Detection Engine",
+            ["Combined (Statistical + Isolation Forest)", "Statistical Only (Z-Score)", "Isolation Forest Only (ML)"],
+            horizontal=True,
+        )
+    engine_key = "combined" if "Combined" in engine_choice else "statistical" if "Statistical" in engine_choice else "isolation_forest"
 
-    # ── Status + Stats ─────────────────────────────────────────────────────────
-    col1, col2, col3, col4 = st.columns(4)
-    stats = result.get("stats", {})
-
-    col1.metric("Records Analyzed", n)
-    col2.metric("Mean Consumption", f"{stats.get('global_mean', 0):.1f} kWh")
-    col3.metric("Std Deviation", f"{stats.get('global_std', 0):.1f} kWh")
-    col4.metric("Anomalies Found",
-                 str(len(result["anomalies"])) if not result["anomalies"].empty else "0",
-                 delta_color="inverse")
+    # ── Run Detection ────────────────────────────────────────────────────────
+    result = detect_anomalies(df, method=engine_key)
 
     if result["status"] == "insufficient_data":
         st.error(result["message"])
         return
 
-    # ── Detection Method Info ──────────────────────────────────────────────────
-    with st.expander("Detection Method", expanded=False):
-        st.markdown(f"""
-        **Method:** {result['method']}
+    counts = result["counts"]
+    stats = result["stats"]
+    anomalies = result["anomalies"]
+    high_anomalies = result["high_anomalies"]
+    low_anomalies = result["low_anomalies"]
+    full_df = result["full_df"]
 
-        **How it works:**
-        1. For each consumption record, calculate the rolling average and
-           standard deviation of the surrounding window.
-        2. Compute a **Z-score**: how many standard deviations the value is above the mean.
-        3. Flag records with Z-score > **{Z_SCORE_THRESHOLD}** as unusually high.
+    # ── Top Summary KPIs ─────────────────────────────────────────────────────
+    c1, c2, c3, c4, c5 = st.columns(5)
+    c1.metric("Records Analyzed", n)
+    c2.metric("Total Anomalies", counts["total_anomalies"], delta_color="inverse")
+    c3.metric("High-Usage Alerts", counts["high_alerts"], delta=f"{counts['high_alerts']} spikes", delta_color="inverse")
+    c4.metric("Low-Usage Alerts", counts["low_alerts"], delta=f"{counts['low_alerts']} dips", delta_color="normal")
+    c5.metric("Model Agreement", f"{counts['method_agreement']} records", help="Observations flagged by BOTH Statistical and Isolation Forest")
 
-        **Z-score formula:** `Z = (consumption - rolling_mean) / rolling_std`
+    st.markdown("<div style='height: 0.6rem;'></div>", unsafe_allow_html=True)
 
-        A Z-score above {Z_SCORE_THRESHOLD} means the value is more than {Z_SCORE_THRESHOLD}σ
-        above the rolling average — statistically unusual for your consumption pattern.
-        """)
-
-    # ── Main Chart ─────────────────────────────────────────────────────────────
-    st.subheader("Consumption Timeline with Anomaly Markers")
-
-    full_df = result.get("full_df", df)
-    anomalies = result.get("anomalies", pd.DataFrame())
+    # ── Main Consumption & Anomaly Timeline Chart ────────────────────────────
+    st.subheader("Interactive Consumption Timeline with Anomaly Highlights")
 
     fig = go.Figure()
 
-    # Normal consumption
+    # Normal Consumption line
     fig.add_trace(go.Scatter(
         x=full_df["date"], y=full_df["kwh"],
         mode="lines+markers",
         name="Consumption (kWh)",
-        line=dict(color=colors["primary"], width=2),
-        marker=dict(size=7),
-        hovertemplate="<b>%{x|%d %b %Y}</b><br>%{y:.1f} kWh<extra></extra>"
+        line=dict(color=colors["primary"], width=2.5),
+        marker=dict(size=7, color=colors["primary"]),
+        hovertemplate="<b>%{x|%d %b %Y}</b><br>Consumption: %{y:.1f} kWh<extra></extra>",
     ))
 
-    # Rolling mean (if available)
+    # Rolling baseline mean
     if "roll_mean" in full_df.columns:
         fig.add_trace(go.Scatter(
             x=full_df["date"], y=full_df["roll_mean"],
             mode="lines",
-            name="Rolling Mean",
-            line=dict(color=colors["info"], width=1.5, dash="dash"),
-            hovertemplate="<b>Rolling Mean: %{y:.1f} kWh</b><extra></extra>"
+            name="Rolling Baseline Mean",
+            line=dict(color=colors["info"], width=1.8, dash="dash"),
+            hovertemplate="Baseline: %{y:.1f} kWh<extra></extra>",
         ))
 
-    # Upper threshold line
-    if "threshold" in full_df.columns:
+    # Statistical Upper Threshold line (+1.8σ)
+    if "threshold_high" in full_df.columns:
         fig.add_trace(go.Scatter(
-            x=full_df["date"], y=full_df["threshold"],
+            x=full_df["date"], y=full_df["threshold_high"],
             mode="lines",
-            name=f"Anomaly Threshold (>{Z_SCORE_THRESHOLD}σ)",
+            name=f"High Threshold (+{Z_SCORE_HIGH_THRESHOLD}σ)",
             line=dict(color=colors["danger"], width=1.5, dash="dot"),
-            hovertemplate="<b>Threshold: %{y:.1f} kWh</b><extra></extra>"
+            hovertemplate="High Threshold: %{y:.1f} kWh<extra></extra>",
         ))
 
-    # Anomaly markers
-    if not anomalies.empty:
+    # Statistical Lower Threshold line (-1.8σ)
+    if "threshold_low" in full_df.columns and full_df["threshold_low"].max() > 0:
         fig.add_trace(go.Scatter(
-            x=anomalies["date"], y=anomalies["kwh"],
+            x=full_df["date"], y=full_df["threshold_low"],
+            mode="lines",
+            name=f"Low Threshold ({Z_SCORE_LOW_THRESHOLD}σ)",
+            line=dict(color=colors["warning"], width=1.5, dash="dot"),
+            hovertemplate="Low Threshold: %{y:.1f} kWh<extra></extra>",
+        ))
+
+    # High Anomalies Scatter
+    if not high_anomalies.empty:
+        fig.add_trace(go.Scatter(
+            x=high_anomalies["date"], y=high_anomalies["kwh"],
             mode="markers",
-            name="Unusual Consumption",
-            marker=dict(color="red", size=14, symbol="x-open", line=dict(width=3)),
-            hovertemplate="<b>UNUSUAL: %{y:.1f} kWh</b><extra></extra>"
+            name="High Usage Spike",
+            marker=dict(color="red", size=13, symbol="triangle-up", line=dict(width=2, color="darkred")),
+            hovertemplate="<b>HIGH SPIKE: %{y:.1f} kWh</b><br>%{x|%d %b %Y}<extra></extra>",
+        ))
+
+    # Low Anomalies Scatter
+    if not low_anomalies.empty:
+        fig.add_trace(go.Scatter(
+            x=low_anomalies["date"], y=low_anomalies["kwh"],
+            mode="markers",
+            name="Low Usage Dip",
+            marker=dict(color="orange", size=13, symbol="triangle-down", line=dict(width=2, color="darkorange")),
+            hovertemplate="<b>LOW DIP: %{y:.1f} kWh</b><br>%{x|%d %b %Y}<extra></extra>",
         ))
 
     apply_plotly_layout(
         fig,
-        height=400,
+        height=420,
         xaxis_title="Date",
-        yaxis_title="kWh",
+        yaxis_title="Consumption (kWh)",
         legend=dict(orientation="h", yanchor="bottom", y=1.02),
         hovermode="x unified",
     )
     st.plotly_chart(fig, width="stretch")
 
-    # ── Anomaly Alert Cards ────────────────────────────────────────────────────
+    # ── Detailed Anomaly Alerts & Diagnostic Inspections ─────────────────────
     st.markdown("---")
-    st.subheader("Anomaly Alerts")
+    st.subheader(f"Detailed Anomaly Alerts & Explainability ({len(anomalies)} Flagged Observations)")
 
     if anomalies.empty:
-        st.success(
-            "No unusual consumption periods detected in your data. "
-            "Your electricity usage appears consistent with historical patterns."
-        )
+        st.success("✓ No unusual consumption patterns detected. All records remain within standard operational bounds.")
     else:
-        st.warning(
-            f"Found **{len(anomalies)} unusual consumption period(s)**. "
-            "Review the records below for possible causes."
-        )
-        for i, row in anomalies.iterrows():
+        for idx, row in anomalies.iterrows():
+            is_high = row["alert_type"] == "High Usage"
+            alert_color = "red" if is_high else "orange"
+            date_str = pd.to_datetime(row["date"]).strftime("%A, %d %B %Y")
+            dev_val = float(row.get("deviation_pct", 0.0))
+            z_val = float(row.get("z_score", 0.0))
+            score_val = float(row.get("anomaly_score", 0.0))
+
             with st.container():
-                date_str = pd.to_datetime(row["date"]).strftime("%d %B %Y")
-                st.markdown(f"**{date_str}** — {row['kwh']:.1f} kWh")
-                st.caption(row.get("reason", "Above-average consumption detected."))
-                if "deviation_pct" in row:
-                    pct = float(row["deviation_pct"])
-                    st.progress(min(pct / 200, 1.0),
-                                 text=f"Deviation: +{pct:.1f}% above rolling average")
+                st.markdown(
+                    f"#### ⚠️ {row['alert_type']}: **{row['kwh']:.1f} kWh** on {date_str}"
+                )
+                col_m1, col_m2, col_m3 = st.columns(3)
+                col_m1.metric("Deviation vs Baseline", f"{dev_val:+.1f}%")
+                col_m2.metric("Statistical Z-Score", f"{z_val:+.2f}σ")
+                col_m3.metric("Isolation Forest Score", f"{score_val:.3f}", help="Scores < 0 denote multidimensional ML outliers")
+
+                st.markdown(f"**Diagnostic Root Cause:** {row['reason']}")
                 st.markdown("---")
 
-    # ── Z-Score Distribution ───────────────────────────────────────────────────
-    if "z_score" in full_df.columns:
-        st.subheader("Z-Score Distribution")
-        fig2 = go.Figure()
-        fig2.add_trace(go.Bar(
-            x=full_df["date"].dt.strftime("%d %b %Y"),
-            y=full_df["z_score"],
-            marker_color=[
-                colors["danger"] if z > Z_SCORE_THRESHOLD else colors["primary"]
-                for z in full_df["z_score"]
-            ],
-            hovertemplate="<b>%{x}</b><br>Z-score: %{y:.2f}<extra></extra>"
-        ))
-        fig2.add_hline(
-            y=Z_SCORE_THRESHOLD,
-            line_dash="dash",
-            line_color=colors["danger"],
-            annotation_text=f"Threshold ({Z_SCORE_THRESHOLD}σ)",
-            annotation_position="right",
-        )
-        apply_plotly_layout(fig2, height=280, yaxis_title="Z-Score")
-        fig2.update_xaxes(tickangle=-45)
-        st.plotly_chart(fig2, width="stretch")
-
-    # ── Detailed Table ─────────────────────────────────────────────────────────
-    st.subheader("All Records with Anomaly Flag")
-    if "z_score" in full_df.columns and "is_anomaly" in full_df.columns:
-        display = full_df[["date", "kwh", "z_score", "is_anomaly"]].copy()
-        display["date"] = pd.to_datetime(display["date"]).dt.strftime("%d %b %Y")
-        display["z_score"] = display["z_score"].round(2)
-        display["status"] = display["is_anomaly"].apply(
-            lambda x: "Unusual" if x else "Normal"
-        )
-        display = display.drop(columns=["is_anomaly"]).rename(columns={
-            "date": "Date", "kwh": "kWh", "z_score": "Z-Score", "status": "Status"
-        })
-        st.dataframe(display, width="stretch", hide_index=True)
+    # ── Full Audited Records Table ───────────────────────────────────────────
+    with st.expander("📋 View Complete Dataset with Anomaly Flags & Scores", expanded=False):
+        audit_table = full_df[["date", "kwh", "roll_mean", "z_score", "anomaly_score", "alert_type", "stat_anomaly", "iforest_anomaly"]].copy()
+        audit_table["date"] = pd.to_datetime(audit_table["date"]).dt.strftime("%Y-%m-%d")
+        audit_table["kwh"] = audit_table["kwh"].round(1)
+        audit_table["roll_mean"] = audit_table["roll_mean"].round(1)
+        audit_table["z_score"] = audit_table["z_score"].round(2)
+        audit_table["anomaly_score"] = audit_table["anomaly_score"].round(3)
+        audit_table.columns = ["Date", "kWh", "Rolling Mean", "Z-Score", "IForest Score", "Classification", "Stat Flag", "ML Flag"]
+        st.dataframe(audit_table, width="stretch", hide_index=True)

@@ -19,14 +19,14 @@ Many households in India receive monthly electricity bills without understanding
 
 ## Objectives
 
-1. Enable manual entry and CSV upload of electricity consumption data
-2. Visualize consumption trends with interactive Plotly charts
-3. Estimate electricity bills using configurable flat and slab-based tariff rates
-4. Predict future consumption using machine learning (Ridge Regression)
-5. Detect unusually high consumption using statistical methods (rolling Z-score)
-6. Generate personalized, rule-based energy-saving recommendations
-7. Provide a complete data management interface with CSV export capabilities
-8. Store all data locally in SQLite — no external services required
+1. Enable manual entry and CSV upload of electricity consumption data with robust validation
+2. Perform comprehensive time-series analytics (moving averages, MoM percentage changes, seasonal patterns) using Pandas and NumPy
+3. Estimate electricity bills using configurable flat and progressive slab-based tariff rates
+4. Predict future consumption using Scikit-Learn Machine Learning (Linear Regression & Random Forest Regressor compared with Naive Baseline)
+5. Detect unusual consumption patterns using a dual-engine approach (Statistical Rolling Z-Score + Unsupervised Isolation Forest)
+6. Deliver appliance-level energy auditing with full CRUD and an interactive "What-If" efficiency savings simulator
+7. Generate prioritized rule-based energy optimization recommendations backed by transparent mathematical formulas
+8. Provide a complete data management interface with CSV export capabilities and local SQLite persistence
 
 ---
 
@@ -35,14 +35,17 @@ Many households in India receive monthly electricity bills without understanding
 | # | Feature | Description |
 |---|---------|-------------|
 | A | **Dashboard** | KPI cards (total kWh, bill, avg, prediction), trend chart, anomaly markers, monthly bar chart, category pie chart |
-| B | **Consumption Input** | Manual entry form with validation + CSV upload with error handling + sample template download |
-| C | **Bill Estimator** | Simple flat-rate and progressive slab-based bill calculation with breakdown |
-| D | **Appliance Analyzer** | Per-appliance energy calculation, monthly cost, bar/pie charts, quick calculator |
-| E | **ML Prediction** | Ridge Regression model with lag features, time-aware train/test split, MAE evaluation |
-| F | **Anomaly Detection** | Rolling Z-score algorithm, alert cards, Z-score bar chart, full record table |
-| G | **Recommendations** | Rule-based personalized tips prioritized by High/Medium/Low impact |
-| H | **Reports & Data** | View/edit/delete records, monthly summary, CSV export, sample data management |
-| I | **About** | Project documentation, methodology, database design, file guide |
+| B | **Consumption Analytics** | Dynamic time-series analytics, date/year/category filters, moving averages (3-period, 7-period), MoM change, seasonal distribution |
+| C | **ML Forecasting** | Linear Regression & Random Forest Regressor on time-ordered split, evaluation metrics (MAE, MSE, RMSE, R²), Naive Baseline comparison, 7-day and next-month forecasts |
+| D | **Anomaly Detection** | Dual engine: Statistical Rolling Z-score + Scikit-Learn Isolation Forest, high-spike and low-dip alerts, diagnostic root-cause explainability |
+| E | **Appliance Intelligence** | Physical energy calculation ($W \times Q \times H \times D / 1000$), Pareto ranking, full CRUD (Add/Edit/Delete), and interactive "What-If" savings simulator |
+| F | **Energy Optimization** | Prioritized rule-based strategies (High, Medium, Low) with explicit formulas, current vs suggested usage, monthly and annual ₹ savings |
+| G | **Bill Estimator** | Simple flat-rate and progressive slab-based bill calculation with detailed breakdown |
+| H | **Add Consumption** | Manual entry form with validation + CSV upload with error handling + sample template download |
+| I | **Reports & Data** | View/edit/delete records, monthly summary, CSV export, sample data management |
+| J | **About** | Project documentation, methodology, database design, file guide |
+
+> 📘 **Full College Evaluation Guide & Viva Preparation:** See [`EVALUATION_GUIDE.md`](./EVALUATION_GUIDE.md) for complete mathematical formulations, actual experimental results, live demo workflow, and top 15 viva voce questions.
 
 ---
 

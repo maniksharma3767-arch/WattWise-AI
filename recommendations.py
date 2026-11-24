@@ -1,226 +1,271 @@
 """
-recommendations.py — WattWise Energy-Saving Recommendations
-Generates rule-based, data-driven energy-saving tips.
+recommendations.py — WattWise Energy Optimization & Recommendation Engine
+Rule-based intelligence engine analyzing historical consumption, appliance loads,
+anomaly events, and user tariff to generate transparent, actionable energy savings.
 """
+
+from __future__ import annotations
 
 import pandas as pd
 import numpy as np
 from bill_calculator import enrich_appliances_with_energy
 
 
-def generate_recommendations(consumption_df: pd.DataFrame,
-                               appliance_df: pd.DataFrame | None = None,
-                               tariff: float = 6.5) -> list[dict]:
+def generate_recommendations(
+    consumption_df: pd.DataFrame | None = None,
+    appliance_df: pd.DataFrame | None = None,
+    tariff: float = 6.50,
+    anomalies_df: pd.DataFrame | None = None,
+) -> list[dict]:
     """
-    Generate personalized energy-saving recommendations.
+    Generate prioritized, formula-driven energy optimization recommendations.
 
-    Each recommendation is a dict with:
-      - title (str): Short heading
-      - description (str): Detailed explanation
-      - potential_saving (str): Estimated saving in ₹ or %
-      - priority (str): 'High' | 'Medium' | 'Low'
-      - icon (str): Emoji icon for UI display
-      - basis (str): What data triggered this recommendation
-
-    Args:
-        consumption_df: Historical consumption records
-        appliance_df: Appliance records (optional)
-        tariff: ₹ per kWh (for cost estimates)
+    Each recommendation dict contains:
+      - title: Short heading
+      - description: Detailed explanation with context
+      - priority: 'High' | 'Medium' | 'Low'
+      - category: 'Appliance' | 'Behavioral' | 'Efficiency' | 'Target' | 'Anomaly'
+      - current_kwh: float (current monthly consumption)
+      - suggested_kwh: float (target consumption)
+      - units_saved: float (kWh saved per month)
+      - monthly_savings_inr: float (₹ saved per month)
+      - annual_savings_inr: float (₹ saved per year)
+      - formula: Mathematical explanation of the calculation
+      - assumption: Stated assumptions behind the estimate
+      - potential_saving: User-friendly string
+      - basis: Data source triggering the rule
     """
-    recs = []
+    recs: list[dict] = []
 
-    # ── Consumption-based recommendations ────────────────────────────────────
-    if consumption_df is not None and not consumption_df.empty:
-        df = consumption_df.copy()
-        df["date"] = pd.to_datetime(df["date"])
-        df = df.sort_values("date").reset_index(drop=True)
-
-        n = len(df)
-        avg_kwh = df["kwh"].mean()
-        max_kwh = df["kwh"].max()
-        recent_kwh = df["kwh"].iloc[-1] if n > 0 else 0
-
-        # Check recent trend
-        if n >= 3:
-            recent_avg = df["kwh"].tail(3).mean()
-            older_avg = df["kwh"].head(max(1, n - 3)).mean()
-
-            if recent_avg > older_avg * 1.15:
-                increase_pct = round((recent_avg - older_avg) / older_avg * 100, 1)
-                monthly_extra_cost = round((recent_avg - older_avg) * tariff, 0)
-                recs.append({
-                    "title": "Rising Consumption Trend Detected",
-                    "description": (
-                        f"Your recent average consumption ({recent_avg:.1f} kWh) is "
-                        f"{increase_pct}% higher than your earlier average ({older_avg:.1f} kWh). "
-                        "Check for newly added appliances, seasonal changes, or behavioral shifts."
-                    ),
-                    "potential_saving": f"~₹{monthly_extra_cost:.0f}/month if reduced to previous level",
-                    "priority": "High",
-                    "icon": "",
-                    "basis": f"Last 3 records vs earlier records",
-                })
-
-        # Peak consumption alert
-        if recent_kwh > avg_kwh * 1.2:
-            recs.append({
-                "title": "Latest Period: Above-Average Consumption",
-                "description": (
-                    f"Your most recent consumption ({recent_kwh:.1f} kWh) is "
-                    f"{round((recent_kwh/avg_kwh - 1)*100, 1)}% above your average "
-                    f"({avg_kwh:.1f} kWh). Identify high-usage appliances and monitor usage."
-                ),
-                "potential_saving": f"~₹{round((recent_kwh - avg_kwh)*tariff, 0):.0f} if brought to average",
-                "priority": "High",
-                "icon": "",
-                "basis": "Latest record vs historical average",
-            })
-
-        # High seasonal consumption
-        if n >= 6:
-            df["month_num"] = df["date"].dt.month
-            monthly_avg = df.groupby("month_num")["kwh"].mean()
-            peak_month = monthly_avg.idxmax()
-            peak_val = monthly_avg.max()
-            low_val = monthly_avg.min()
-            if peak_val > low_val * 1.3:
-                month_names = {1:"Jan",2:"Feb",3:"Mar",4:"Apr",5:"May",6:"Jun",
-                                7:"Jul",8:"Aug",9:"Sep",10:"Oct",11:"Nov",12:"Dec"}
-                recs.append({
-                    "title": f"Seasonal Peak in {month_names.get(peak_month, str(peak_month))}",
-                    "description": (
-                        f"Consumption peaks in {month_names.get(peak_month, str(peak_month))} "
-                        f"({peak_val:.1f} kWh avg), likely due to air conditioning or heating. "
-                        "Set your AC/heater thermostat to optimal temperatures (24–26°C for AC)."
-                    ),
-                    "potential_saving": f"~₹{round((peak_val - low_val)*tariff, 0):.0f}/month in peak vs off-peak",
-                    "priority": "Medium",
-                    "icon": "",
-                    "basis": "Monthly consumption pattern analysis",
-                })
-
-        # General tip if consumption is high overall
-        if avg_kwh > 300:
-            recs.append({
-                "title": "High Average Consumption",
-                "description": (
-                    f"Your average consumption is {avg_kwh:.1f} kWh, which is relatively high. "
-                    "Consider switching to LED lighting, energy-efficient appliances (5-star rated), "
-                    "and solar water heaters to reduce consumption significantly."
-                ),
-                "potential_saving": "10–20% reduction possible",
-                "priority": "Medium",
-                "icon": "",
-                "basis": f"Average kWh across {n} records",
-            })
-        elif avg_kwh > 150:
-            recs.append({
-                "title": "Moderate Consumption — Room for Improvement",
-                "description": (
-                    f"Your average of {avg_kwh:.1f} kWh is moderate. "
-                    "Unplugging idle devices (vampire power), using power strips, "
-                    "and scheduling heavy appliances during off-peak hours can help."
-                ),
-                "potential_saving": "5–10% reduction possible",
-                "priority": "Low",
-                "icon": "",
-                "basis": f"Average kWh across {n} records",
-            })
-        else:
-            recs.append({
-                "title": "Below-Average Consumption — Great Job!",
-                "description": (
-                    f"Your average consumption ({avg_kwh:.1f} kWh) is quite low. "
-                    "Keep it up by continuing energy-conscious habits. "
-                    "Consider renewable energy (rooftop solar) for further savings."
-                ),
-                "potential_saving": "Maintain current habits",
-                "priority": "Low",
-                "icon": "",
-                "basis": f"Average kWh across {n} records",
-            })
-
-    # ── Appliance-based recommendations ──────────────────────────────────────
+    # ── 1. APPLIANCE-LEVEL OPTIMIZATION RULES ────────────────────────────────
     if appliance_df is not None and not appliance_df.empty:
         enriched = enrich_appliances_with_energy(appliance_df, tariff=tariff)
+        total_appliance_kwh = float(enriched["monthly_kwh"].sum())
 
-        # Find top energy-consuming appliances
-        if not enriched.empty:
-            top = enriched.nlargest(3, "monthly_kwh")
-            for _, row in top.iterrows():
-                if row["monthly_kwh"] > 30:  # Only recommend for significant consumers
-                    saving_1hr = round(row["daily_kwh"] / row["hours_per_day"] * tariff * 30, 0) if row["hours_per_day"] > 0 else 0
-                    recs.append({
-                        "title": f"High Usage: {row['name']}",
-                        "description": (
-                            f"Your {row['name']} consumes {row['monthly_kwh']:.1f} kWh/month "
-                            f"(₹{row['monthly_cost']:.0f}/month). "
-                            f"Running it {row['hours_per_day']:.1f} hrs/day × {row['quantity']} unit(s). "
-                            "Consider reducing usage by 1 hour/day or upgrading to a more efficient model."
-                        ),
-                        "potential_saving": f"~₹{saving_1hr:.0f}/month by reducing 1 hr/day",
-                        "priority": "High" if row["monthly_kwh"] > 100 else "Medium",
-                        "icon": "",
-                        "basis": f"Appliance: {row['name']} — {row['power_watts']}W",
-                    })
+        # Rule 1A: High Consumption Appliance Hours Reduction
+        # Identify top consuming appliances (>40 kWh/month)
+        heavy_consumers = enriched[enriched["monthly_kwh"] >= 30.0].sort_values("monthly_kwh", ascending=False)
+        for _, app in heavy_consumers.head(3).iterrows():
+            name = app["name"]
+            watts = float(app["power_watts"])
+            hrs = float(app["hours_per_day"])
+            qty = int(app["quantity"])
+            days = int(app.get("days_per_month", 30))
+            current_kwh = float(app["monthly_kwh"])
 
-        # Air conditioning specific tip
-        ac_rows = enriched[enriched["name"].str.lower().str.contains(
-            "ac|air con|air-con|aircondition", na=False
-        )]
-        if not ac_rows.empty:
+            if hrs >= 2.0:
+                reduction_hrs = 1.5 if hrs >= 6.0 else 1.0
+                suggested_hrs = max(0.5, hrs - reduction_hrs)
+                suggested_kwh = round((watts * suggested_hrs * qty * days) / 1000.0, 2)
+                units_saved = round(current_kwh - suggested_kwh, 2)
+                monthly_inr = round(units_saved * tariff, 2)
+                annual_inr = round(monthly_inr * 12, 2)
+
+                recs.append({
+                    "title": f"Optimize Usage Hours: {name}",
+                    "description": (
+                        f"Your {name} runs {hrs:.1f} hrs/day and accounts for {current_kwh:.1f} kWh/month "
+                        f"({app.get('pct_share', 0):.1f}% of appliance consumption). "
+                        f"Trimming daily operation by {reduction_hrs:.1f} hour(s) will lower its footprint."
+                    ),
+                    "priority": "High" if current_kwh >= 80.0 else "Medium",
+                    "category": "Appliance",
+                    "current_kwh": current_kwh,
+                    "suggested_kwh": suggested_kwh,
+                    "units_saved": units_saved,
+                    "monthly_savings_inr": monthly_inr,
+                    "annual_savings_inr": annual_inr,
+                    "formula": f"Saved kWh = ({watts:.0f}W × {reduction_hrs:.1f} hrs × {qty} unit(s) × {days} days) / 1000 = {units_saved} kWh",
+                    "assumption": f"Assumes {reduction_hrs:.1f} hr/day reduction at flat tariff of ₹{tariff:.2f}/kWh across {days} days.",
+                    "potential_saving": f"~₹{monthly_inr:,.0f}/month (₹{annual_inr:,.0f}/year)",
+                    "basis": f"Appliance audit: {name} ({watts:.0f}W, {hrs:.1f} hrs/day)",
+                })
+
+        # Rule 1B: Air Conditioning Optimization
+        ac_mask = enriched["name"].str.contains("ac|air conditioner|air-con|hvac", case=False, na=False)
+        ac_apps = enriched[ac_mask]
+        if not ac_apps.empty:
+            ac_kwh = float(ac_apps["monthly_kwh"].sum())
+            # Bureau of Energy Efficiency (BEE): each 1°C increase saves ~6% energy. Moving from 20°C to 24°C saves ~24%
+            savings_pct = 0.20
+            units_saved = round(ac_kwh * savings_pct, 2)
+            suggested_kwh = round(ac_kwh - units_saved, 2)
+            monthly_inr = round(units_saved * tariff, 2)
+            annual_inr = round(monthly_inr * 12, 2)
+
             recs.append({
-                "title": "Air Conditioner Optimization Tip",
+                "title": "Optimize Air Conditioning Thermostat (Set to 24°C)",
                 "description": (
-                    "Set AC temperature to 24°C instead of 18–20°C. "
-                    "Each 1°C increase in AC setpoint saves approximately 6% energy. "
-                    "Use fan mode for mild weather and clean filters monthly."
+                    f"Cooling equipment consumes approximately {ac_kwh:.1f} kWh/month. "
+                    "According to BEE guidelines, raising thermostat from 18–20°C to an optimal 24°C "
+                    "reduces compressor workload by approximately 20% without compromising comfort."
                 ),
-                "potential_saving": "Up to 20% reduction in AC costs",
                 "priority": "High",
-                "icon": "",
-                "basis": "AC appliance detected in your list",
+                "category": "Efficiency",
+                "current_kwh": ac_kwh,
+                "suggested_kwh": suggested_kwh,
+                "units_saved": units_saved,
+                "monthly_savings_inr": monthly_inr,
+                "annual_savings_inr": annual_inr,
+                "formula": f"Saved kWh = {ac_kwh:.1f} kWh × 20% thermostat efficiency gain = {units_saved} kWh",
+                "assumption": "Based on BEE study: ~6% energy savings per degree Celsius increase in setpoint.",
+                "potential_saving": f"~₹{monthly_inr:,.0f}/month (₹{annual_inr:,.0f}/year)",
+                "basis": f"Active cooling appliances: {', '.join(ac_apps['name'].tolist())}",
             })
 
-    # ── Always-applicable tips ────────────────────────────────────────────────
-    recs.append({
-        "title": "Switch to LED Lighting",
-        "description": (
-            "LED bulbs use 75–80% less energy than incandescent bulbs and last 25× longer. "
-            "Replacing 10 conventional bulbs with LEDs can save 300–500 kWh/year."
-        ),
-        "potential_saving": "~₹1,950–₹3,250/year (at ₹6.50/kWh)",
-        "priority": "Medium",
-        "icon": "",
-        "basis": "General best practice",
-    })
+        # Rule 1C: Water Heater (Geyser) Timer Optimization
+        geyser_mask = enriched["name"].str.contains("geyser|water heater|boiler", case=False, na=False)
+        geyser_apps = enriched[geyser_mask]
+        if not geyser_apps.empty:
+            geyser_kwh = float(geyser_apps["monthly_kwh"].sum())
+            units_saved = round(geyser_kwh * 0.25, 2)
+            suggested_kwh = round(geyser_kwh - units_saved, 2)
+            monthly_inr = round(units_saved * tariff, 2)
+            annual_inr = round(monthly_inr * 12, 2)
 
+            recs.append({
+                "title": "Geyser Duty Cycle & Standby Heat Loss Mitigation",
+                "description": (
+                    f"Water heating consumes {geyser_kwh:.1f} kWh/month. Leaving geysers powered on "
+                    "causes cyclic reheating (standing losses). Installing a 15-minute timer or switching off "
+                    "immediately after heating saves roughly 25% energy."
+                ),
+                "priority": "Medium",
+                "category": "Appliance",
+                "current_kwh": geyser_kwh,
+                "suggested_kwh": suggested_kwh,
+                "units_saved": units_saved,
+                "monthly_savings_inr": monthly_inr,
+                "annual_savings_inr": annual_inr,
+                "formula": f"Saved kWh = {geyser_kwh:.1f} kWh × 25% standby loss reduction = {units_saved} kWh",
+                "assumption": "Standard 25% standing water heating loss prevention at ₹{tariff:.2f}/kWh.",
+                "potential_saving": f"~₹{monthly_inr:,.0f}/month (₹{annual_inr:,.0f}/year)",
+                "basis": "Water heating appliance identified in inventory.",
+            })
+
+    # ── 2. HISTORICAL CONSUMPTION & TREND RULES ──────────────────────────────
+    if consumption_df is not None and not consumption_df.empty:
+        cdf = consumption_df.copy()
+        cdf["date"] = pd.to_datetime(cdf["date"])
+        cdf = cdf.sort_values("date").reset_index(drop=True)
+        n = len(cdf)
+        avg_kwh = float(cdf["kwh"].mean())
+        latest_kwh = float(cdf["kwh"].iloc[-1])
+
+        # Rule 2A: Recent Consumption Surge Warning
+        if n >= 3:
+            recent_avg = float(cdf["kwh"].tail(3).mean())
+            older_avg = float(cdf["kwh"].head(max(1, n - 3)).mean())
+            if recent_avg > older_avg * 1.15:
+                increase_kwh = round(recent_avg - older_avg, 2)
+                monthly_inr = round(increase_kwh * tariff, 2)
+                annual_inr = round(monthly_inr * 12, 2)
+
+                recs.append({
+                    "title": "Reverse Recent Consumption Surge",
+                    "description": (
+                        f"Recent consumption has averaged {recent_avg:.1f} kWh, which is "
+                        f"{((recent_avg / older_avg - 1) * 100):.1f}% higher than earlier baseline ({older_avg:.1f} kWh). "
+                        "Reverting to your historical baseline will avoid unnecessary billing tier escalation."
+                    ),
+                    "priority": "High",
+                    "category": "Behavioral",
+                    "current_kwh": recent_avg,
+                    "suggested_kwh": older_avg,
+                    "units_saved": increase_kwh,
+                    "monthly_savings_inr": monthly_inr,
+                    "annual_savings_inr": annual_inr,
+                    "formula": f"Saved kWh = {recent_avg:.1f} kWh (recent avg) - {older_avg:.1f} kWh (baseline) = {increase_kwh} kWh",
+                    "assumption": f"Restoring baseline usage pattern with ₹{tariff:.2f}/kWh tariff.",
+                    "potential_saving": f"~₹{monthly_inr:,.0f}/month (₹{annual_inr:,.0f}/year)",
+                    "basis": f"Trend divergence: Last 3 periods ({recent_avg:.1f} kWh) vs Baseline ({older_avg:.1f} kWh)",
+                })
+
+        # Rule 2B: 10% Household Conservation Target
+        target_pct = 0.10
+        target_saved = round(latest_kwh * target_pct, 2)
+        suggested_target_kwh = round(latest_kwh * (1.0 - target_pct), 2)
+        monthly_target_inr = round(target_saved * tariff, 2)
+        annual_target_inr = round(monthly_target_inr * 12, 2)
+
+        recs.append({
+            "title": "10% Efficiency Milestone Target",
+            "description": (
+                f"Setting a realistic 10% monthly reduction goal on your latest bill ({latest_kwh:.1f} kWh) "
+                f"targets a consumption level of {suggested_target_kwh:.1f} kWh. "
+                "Achievable through combined appliance scheduling and standby power cutoff."
+            ),
+            "priority": "Medium",
+            "category": "Target",
+            "current_kwh": latest_kwh,
+            "suggested_kwh": suggested_target_kwh,
+            "units_saved": target_saved,
+            "monthly_savings_inr": monthly_target_inr,
+            "annual_savings_inr": annual_target_inr,
+            "formula": f"Saved kWh = {latest_kwh:.1f} kWh × 10% target = {target_saved} kWh",
+            "assumption": "Feasible 10% household conservation goal.",
+            "potential_saving": f"~₹{monthly_target_inr:,.0f}/month (₹{annual_target_inr:,.0f}/year)",
+            "basis": f"Latest monthly consumption ({latest_kwh:.1f} kWh)",
+        })
+
+    # ── 3. ANOMALY DETECTION INTEGRATION RULES ────────────────────────────────
+    if anomalies_df is not None and not anomalies_df.empty:
+        high_anomalies = anomalies_df[anomalies_df.get("alert_type", "") == "High Usage"]
+        if not high_anomalies.empty:
+            worst_kwh = float(high_anomalies["kwh"].max())
+            date_str = str(high_anomalies.iloc[-1].get("date", "recent period"))
+            # Estimated excess above normal
+            excess_kwh = round(worst_kwh * 0.30, 2)
+            suggested_kwh = round(worst_kwh - excess_kwh, 2)
+            monthly_inr = round(excess_kwh * tariff, 2)
+            annual_inr = round(monthly_inr * 12, 2)
+
+            recs.append({
+                "title": "Investigate High Consumption Anomaly Event",
+                "description": (
+                    f"An unusual usage spike reaching {worst_kwh:.1f} kWh was detected on {date_str}. "
+                    "Inspect whether heavy machinery, malfunctioning compressor coils, or temporary electric heaters "
+                    "were operated during this timeframe."
+                ),
+                "priority": "High",
+                "category": "Anomaly",
+                "current_kwh": worst_kwh,
+                "suggested_kwh": suggested_kwh,
+                "units_saved": excess_kwh,
+                "monthly_savings_inr": monthly_inr,
+                "annual_savings_inr": annual_inr,
+                "formula": f"Prevented excess kWh = {worst_kwh:.1f} kWh × 30% anomaly excess = {excess_kwh} kWh",
+                "assumption": "Preventing recurring unmonitored anomaly spikes.",
+                "potential_saving": f"~₹{monthly_inr:,.0f} per avoided spike event",
+                "basis": f"Dual Anomaly Detection flagged {len(high_anomalies)} high-usage event(s)",
+            })
+
+    # ── 4. BASELINE BEST PRACTICES (Always Applicable) ────────────────────────
+    # Standby / Phantom Load Elimination
+    standby_kwh = 15.0  # Approx 15-20 kWh/month phantom load for typical homes
+    standby_monthly_inr = round(standby_kwh * tariff, 2)
+    standby_annual_inr = round(standby_monthly_inr * 12, 2)
     recs.append({
-        "title": "Eliminate Standby Power (Phantom Load)",
+        "title": "Eliminate Vampire / Standby Power Loads",
         "description": (
-            "TVs, chargers, set-top boxes, and microwaves draw power even when 'off'. "
-            "Use smart power strips or switch off at the socket to eliminate standby consumption."
+            "Smart TVs, chargers, set-top boxes, and microwave clocks draw 5–15W continuously even when off. "
+            "Plugging entertainment and workstation gear into master switch power strips completely cuts this waste."
         ),
-        "potential_saving": "5–10% of total monthly bill",
         "priority": "Low",
-        "icon": "",
-        "basis": "General best practice",
+        "category": "Efficiency",
+        "current_kwh": standby_kwh,
+        "suggested_kwh": 0.0,
+        "units_saved": standby_kwh,
+        "monthly_savings_inr": standby_monthly_inr,
+        "annual_savings_inr": standby_annual_inr,
+        "formula": f"Saved kWh = ~20W average phantom draw × 24 hrs × 30 days / 1000 = {standby_kwh:.1f} kWh",
+        "assumption": "Average household phantom standby consumption across idle electronics.",
+        "potential_saving": f"~₹{standby_monthly_inr:,.0f}/month (₹{standby_annual_inr:,.0f}/year)",
+        "basis": "Standard household phantom load audit benchmark",
     })
 
-    recs.append({
-        "title": "Use Natural Light and Ventilation",
-        "description": (
-            "Open curtains and windows during the day to reduce lighting needs. "
-            "Use ceiling fans instead of AC for mild weather — fans use 50–75W vs 1,500W for AC."
-        ),
-        "potential_saving": "₹300–₹600/month in summer",
-        "priority": "Low",
-        "icon": "",
-        "basis": "General best practice",
-    })
-
-    # Sort by priority: High → Medium → Low
+    # Sort strictly by priority: High (0) → Medium (1) → Low (2), then by monthly savings descending
     priority_order = {"High": 0, "Medium": 1, "Low": 2}
-    recs.sort(key=lambda x: priority_order.get(x["priority"], 3))
+    recs.sort(key=lambda x: (priority_order.get(x["priority"], 3), -x["monthly_savings_inr"]))
 
     return recs

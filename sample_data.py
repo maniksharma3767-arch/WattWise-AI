@@ -86,30 +86,31 @@ def generate_sample_appliances() -> list[dict]:
         List of dicts suitable for bulk_insert_appliances()
     """
     appliances = [
-        # name, power_watts, quantity, hours_per_day, category
-        ("Air Conditioner (1.5 Ton)", 1500, 1, 8.0,  "Cooling"),
-        ("Refrigerator (350L)",        180,  1, 24.0, "Kitchen"),
-        ("Washing Machine",            800,  1, 1.5,  "Laundry"),
-        ("LED TV (55\")",               120,  1, 5.0,  "Entertainment"),
-        ("Ceiling Fan",                 75,  4, 10.0, "Ventilation"),
-        ("LED Lights",                  10, 10, 6.0,  "Lighting"),
-        ("Water Heater (Geyser)",      2000,  1, 1.0,  "Water Heating"),
-        ("Laptop",                       65,  2, 6.0,  "Electronics"),
-        ("Microwave Oven",             1200,  1, 0.5,  "Kitchen"),
-        ("Induction Cooktop",          1800,  1, 1.5,  "Kitchen"),
-        ("Wi-Fi Router",                 15,  1, 24.0, "Electronics"),
-        ("Desktop Computer",            300,  1, 4.0,  "Electronics"),
-        ("Iron",                       1000,  1, 0.5,  "Appliances"),
-        ("Electric Kettle",            1500,  1, 0.3,  "Kitchen"),
+        # name, power_watts, quantity, hours_per_day, days_per_month, category
+        ("Air Conditioner (1.5 Ton)", 1500, 1, 8.0,  30, "Cooling"),
+        ("Refrigerator (350L)",        180,  1, 24.0, 30, "Kitchen"),
+        ("Washing Machine",            800,  1, 1.5,  20, "Laundry"),
+        ("LED TV (55\")",               120,  1, 5.0,  30, "Entertainment"),
+        ("Ceiling Fan",                 75,  4, 10.0, 30, "Ventilation"),
+        ("LED Lights",                  10, 10, 6.0,  30, "Lighting"),
+        ("Water Heater (Geyser)",      2000,  1, 1.0,  25, "Water Heating"),
+        ("Laptop",                       65,  2, 6.0,  26, "Electronics"),
+        ("Microwave Oven",             1200,  1, 0.5,  25, "Kitchen"),
+        ("Induction Cooktop",          1800,  1, 1.5,  30, "Kitchen"),
+        ("Wi-Fi Router",                 15,  1, 24.0, 30, "Electronics"),
+        ("Desktop Computer",            300,  1, 4.0,  24, "Electronics"),
+        ("Iron",                       1000,  1, 0.5,  16, "Appliances"),
+        ("Electric Kettle",            1500,  1, 0.3,  30, "Kitchen"),
     ]
 
     records = []
-    for name, watts, qty, hrs, cat in appliances:
+    for name, watts, qty, hrs, days, cat in appliances:
         records.append({
             "name": name,
             "power_watts": watts,
             "quantity": qty,
             "hours_per_day": hrs,
+            "days_per_month": days,
             "category": cat,
             "notes": "Demo Data — WattWise Sample",
         })

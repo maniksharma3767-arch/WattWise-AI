@@ -48,12 +48,22 @@ def initialize_database():
             power_watts REAL NOT NULL CHECK(power_watts > 0),
             quantity    INTEGER NOT NULL DEFAULT 1,
             hours_per_day REAL NOT NULL CHECK(hours_per_day >= 0),
+            days_per_month INTEGER NOT NULL DEFAULT 30 CHECK(days_per_month >= 1 AND days_per_month <= 31),
             category    TEXT DEFAULT 'General',
             notes       TEXT DEFAULT '',
             is_sample   INTEGER DEFAULT 0,
             created_at  TEXT DEFAULT (datetime('now'))
         )
     """)
+
+    # Safe migration: add days_per_month column to existing databases if missing
+    cursor.execute("PRAGMA table_info(appliances)")
+    columns = [col[1] for col in cursor.fetchall()]
+    if "days_per_month" not in columns:
+        try:
+            cursor.execute("ALTER TABLE appliances ADD COLUMN days_per_month INTEGER DEFAULT 30")
+        except Exception as e:
+            print(f"[DB] Migration note: {e}")
 
     conn.commit()
     conn.close()
@@ -157,22 +167,43 @@ def has_sample_data() -> bool:
 # ─── APPLIANCE CRUD ──────────────────────────────────────────────────────────
 
 def insert_appliance(name: str, power_watts: float, quantity: int,
-                      hours_per_day: float, category: str = "General",
-                      notes: str = "", is_sample: int = 0) -> bool:
+                      hours_per_day: float, days_per_month: int = 30,
+                      category: str = "General", notes: str = "",
+                      is_sample: int = 0) -> bool:
     """Insert an appliance record."""
     try:
         conn = get_connection()
         conn.execute(
             """INSERT INTO appliances
-               (name, power_watts, quantity, hours_per_day, category, notes, is_sample)
-               VALUES (?, ?, ?, ?, ?, ?, ?)""",
-            (name, power_watts, quantity, hours_per_day, category, notes, is_sample)
+               (name, power_watts, quantity, hours_per_day, days_per_month, category, notes, is_sample)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+            (name, power_watts, quantity, hours_per_day, days_per_month, category, notes, is_sample)
         )
         conn.commit()
         conn.close()
         return True
     except Exception as e:
         print(f"[DB] insert_appliance error: {e}")
+        return False
+
+
+def update_appliance(record_id: int, name: str, power_watts: float, quantity: int,
+                     hours_per_day: float, days_per_month: int = 30,
+                     category: str = "General", notes: str = "") -> bool:
+    """Update an existing appliance record by ID."""
+    try:
+        conn = get_connection()
+        conn.execute(
+            """UPDATE appliances
+               SET name=?, power_watts=?, quantity=?, hours_per_day=?, days_per_month=?, category=?, notes=?
+               WHERE id=?""",
+            (name, power_watts, quantity, hours_per_day, days_per_month, category, notes, record_id)
+        )
+        conn.commit()
+        conn.close()
+        return True
+    except Exception as e:
+        print(f"[DB] update_appliance error: {e}")
         return False
 
 
@@ -184,6 +215,10 @@ def get_all_appliances(include_sample: bool = True) -> pd.DataFrame:
         query = "SELECT * FROM appliances WHERE is_sample=0 ORDER BY created_at DESC"
     df = pd.read_sql_query(query, conn)
     conn.close()
+    if not df.empty and "days_per_month" not in df.columns:
+        df["days_per_month"] = 30
+    elif not df.empty:
+        df["days_per_month"] = df["days_per_month"].fillna(30).astype(int)
     return df
 
 
@@ -259,6 +294,7 @@ def bulk_insert_appliances(records: list[dict], is_sample: int = 0) -> tuple[int
             power_watts=float(r.get("power_watts", 0)),
             quantity=int(r.get("quantity", 1)),
             hours_per_day=float(r.get("hours_per_day", 0)),
+            days_per_month=int(r.get("days_per_month", 30)),
             category=r.get("category", "General"),
             notes=r.get("notes", ""),
             is_sample=is_sample

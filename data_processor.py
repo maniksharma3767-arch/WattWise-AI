@@ -165,6 +165,154 @@ def compute_kpi(df: pd.DataFrame) -> dict:
     }
 
 
+def compute_advanced_analytics(df: pd.DataFrame) -> dict:
+    """
+    Perform comprehensive electricity consumption analytics using Pandas and NumPy.
+
+    Returns:
+        dict containing:
+          - summary: total, daily avg, monthly avg, max/min records, std, median
+          - mom_df: Month-over-Month changes and percentage increases/decreases
+          - seasonal_df: Seasonal consumption breakdown (Summer, Monsoon, Winter, Spring/Autumn)
+          - category_df: Consumption breakdown by category
+          - peak_periods: Top peak consumption records
+          - trends: Rolling averages (3-period, 7-period)
+    """
+    if df is None or df.empty:
+        return {
+            "summary": {
+                "total_kwh": 0.0,
+                "avg_daily_kwh": 0.0,
+                "avg_monthly_kwh": 0.0,
+                "max_kwh": 0.0,
+                "max_date": "N/A",
+                "min_kwh": 0.0,
+                "min_date": "N/A",
+                "std_kwh": 0.0,
+                "median_kwh": 0.0,
+                "total_bill": 0.0,
+                "record_count": 0,
+            },
+            "mom_df": pd.DataFrame(),
+            "seasonal_df": pd.DataFrame(),
+            "category_df": pd.DataFrame(),
+            "peak_periods": pd.DataFrame(),
+            "trend_df": pd.DataFrame(),
+        }
+
+    df = df.copy()
+    df["date"] = pd.to_datetime(df["date"])
+    df = df.sort_values("date").reset_index(drop=True)
+    df["bill"] = df["kwh"] * df["tariff"]
+    df["month"] = df["date"].dt.strftime("%Y-%m")
+    df["month_name"] = df["date"].dt.strftime("%b %Y")
+
+    total_kwh = float(df["kwh"].sum())
+    total_bill = float(df["bill"].sum())
+    record_count = len(df)
+    avg_daily_kwh = float(df["kwh"].mean())
+    std_kwh = float(df["kwh"].std()) if len(df) > 1 else 0.0
+    median_kwh = float(df["kwh"].median())
+
+    # Max and min records
+    max_idx = df["kwh"].idxmax()
+    min_idx = df["kwh"].idxmin()
+    max_record = df.loc[max_idx]
+    min_record = df.loc[min_idx]
+
+    # Unique months covered
+    months_count = df["month"].nunique()
+    avg_monthly_kwh = total_kwh / months_count if months_count > 0 else total_kwh
+
+    summary = {
+        "total_kwh": round(total_kwh, 2),
+        "avg_daily_kwh": round(avg_daily_kwh, 2),
+        "avg_monthly_kwh": round(avg_monthly_kwh, 2),
+        "max_kwh": round(float(max_record["kwh"]), 2),
+        "max_date": max_record["date"].strftime("%Y-%m-%d"),
+        "max_category": str(max_record.get("category", "General")),
+        "min_kwh": round(float(min_record["kwh"]), 2),
+        "min_date": min_record["date"].strftime("%Y-%m-%d"),
+        "min_category": str(min_record.get("category", "General")),
+        "std_kwh": round(std_kwh, 2),
+        "median_kwh": round(median_kwh, 2),
+        "total_bill": round(total_bill, 2),
+        "record_count": record_count,
+        "months_covered": months_count,
+    }
+
+    # Month-over-Month (MoM) Analysis
+    monthly_agg = df.groupby(["month", "month_name"]).agg(
+        total_kwh=("kwh", "sum"),
+        avg_kwh=("kwh", "mean"),
+        total_bill=("bill", "sum"),
+        records=("kwh", "count")
+    ).reset_index().sort_values("month")
+
+    monthly_agg["prev_kwh"] = monthly_agg["total_kwh"].shift(1)
+    monthly_agg["mom_change_kwh"] = (monthly_agg["total_kwh"] - monthly_agg["prev_kwh"]).round(2)
+    monthly_agg["mom_pct_change"] = np.where(
+        monthly_agg["prev_kwh"].fillna(0) > 0,
+        ((monthly_agg["total_kwh"] - monthly_agg["prev_kwh"]) / monthly_agg["prev_kwh"] * 100).round(1),
+        0.0
+    )
+
+    # Seasonal Analysis
+    def assign_season(m: int) -> str:
+        if m in [4, 5, 6]:
+            return "Summer (Apr-Jun)"
+        elif m in [7, 8, 9]:
+            return "Monsoon (Jul-Sep)"
+        elif m in [12, 1, 2]:
+            return "Winter (Dec-Feb)"
+        else:
+            return "Spring/Autumn (Mar, Oct, Nov)"
+
+    df["season"] = df["date"].dt.month.apply(assign_season)
+    seasonal_agg = df.groupby("season").agg(
+        total_kwh=("kwh", "sum"),
+        avg_kwh=("kwh", "mean"),
+        records=("kwh", "count")
+    ).reset_index()
+    if total_kwh > 0:
+        seasonal_agg["share_pct"] = ((seasonal_agg["total_kwh"] / total_kwh) * 100).round(1)
+    else:
+        seasonal_agg["share_pct"] = 0.0
+
+    # Category Analysis
+    category_agg = df.groupby("category").agg(
+        total_kwh=("kwh", "sum"),
+        avg_kwh=("kwh", "mean"),
+        records=("kwh", "count")
+    ).reset_index()
+    if total_kwh > 0:
+        category_agg["share_pct"] = ((category_agg["total_kwh"] / total_kwh) * 100).round(1)
+    else:
+        category_agg["share_pct"] = 0.0
+
+    # Trend with rolling averages
+    trend_df = df[["date", "kwh", "tariff", "category"]].copy()
+    trend_df["rolling_3"] = trend_df["kwh"].rolling(window=3, min_periods=1).mean().round(2)
+    trend_df["rolling_7"] = trend_df["kwh"].rolling(window=7, min_periods=1).mean().round(2)
+
+    # Peak Periods (Top 5)
+    peak_periods = df.nlargest(min(5, len(df)), "kwh")[["date", "kwh", "tariff", "category", "notes"]].copy()
+    peak_periods["deviation_from_median_pct"] = np.where(
+        median_kwh > 0,
+        ((peak_periods["kwh"] - median_kwh) / median_kwh * 100).round(1),
+        0.0
+    )
+
+    return {
+        "summary": summary,
+        "mom_df": monthly_agg,
+        "seasonal_df": seasonal_agg,
+        "category_df": category_agg,
+        "peak_periods": peak_periods,
+        "trend_df": trend_df,
+    }
+
+
 def compute_period_change(df: pd.DataFrame) -> float:
     """
     Compute percentage change in consumption between the latest
