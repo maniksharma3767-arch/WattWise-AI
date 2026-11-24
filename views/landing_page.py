@@ -2,13 +2,13 @@ import streamlit as st
 
 
 def render_landing_page():
-    # Inject custom CSS for premium dark-energy SaaS aesthetic and layout
+    # Inject custom CSS for premium dark-energy SaaS aesthetic with clean SVG icons and precision alignment
     st.markdown(
         """
         <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
 
-        /* Hide default Streamlit chrome on the landing page */
+        /* Hide default Streamlit chrome on landing page */
         header[data-testid="stHeader"] {display: none !important;}
         footer {display: none !important;}
         #MainMenu {display: none !important;}
@@ -23,8 +23,9 @@ def render_landing_page():
 
         .block-container {
             padding-top: 1.5rem !important;
-            padding-bottom: 3rem !important;
+            padding-bottom: 3.5rem !important;
             max-width: 1200px !important;
+            margin: 0 auto !important;
         }
 
         /* Smooth Scrolling */
@@ -32,18 +33,23 @@ def render_landing_page():
             scroll-behavior: smooth;
         }
 
-        /* Custom Primary CTA Buttons (Streamlit native buttons styled as SaaS CTAs) */
+        /* Unified Button Heights and SaaS Styling */
         div.stButton > button {
             background: linear-gradient(135deg, #10B981 0%, #059669 100%) !important;
             color: #022C22 !important;
             font-weight: 700 !important;
-            font-size: 0.95rem !important;
+            font-size: 0.92rem !important;
             border: 1px solid rgba(52, 211, 153, 0.5) !important;
             border-radius: 10px !important;
-            padding: 0.65rem 1.5rem !important;
+            height: 44px !important;
+            padding: 0 1.5rem !important;
             box-shadow: 0 0 20px rgba(16, 185, 129, 0.35) !important;
             transition: all 0.25s ease !important;
-            width: 100%;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 100% !important;
+            margin: 0 !important;
         }
 
         div.stButton > button:hover {
@@ -51,6 +57,30 @@ def render_landing_page():
             box-shadow: 0 0 32px rgba(16, 185, 129, 0.65) !important;
             background: linear-gradient(135deg, #34D399 0%, #10B981 100%) !important;
             color: #022C22 !important;
+        }
+
+        /* Secondary Outline Button */
+        .secondary-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 44px;
+            padding: 0 1.25rem;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #F8FAFC !important;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.92rem;
+            transition: all 0.2s ease;
+            box-sizing: border-box;
+        }
+        .secondary-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(52, 211, 153, 0.45);
+            color: #34D399 !important;
         }
 
         /* Navigation Bar */
@@ -63,7 +93,7 @@ def render_landing_page():
             backdrop-filter: blur(14px);
             border: 1px solid rgba(255, 255, 255, 0.08);
             border-radius: 14px;
-            margin-bottom: 2.5rem;
+            margin-bottom: 2.75rem;
         }
         .brand-logo {
             display: flex;
@@ -79,13 +109,16 @@ def render_landing_page():
             background: rgba(16, 185, 129, 0.15);
             border: 1px solid rgba(16, 185, 129, 0.4);
             color: #34D399;
-            padding: 4px 9px;
+            padding: 6px;
             border-radius: 8px;
-            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
         .nav-links {
             display: flex;
             gap: 2rem;
+            align-items: center;
         }
         .nav-links a {
             color: #CBD5E1;
@@ -139,31 +172,11 @@ def render_landing_page():
             -webkit-text-fill-color: transparent;
         }
         .hero-subtitle {
-            font-size: 1.08rem;
+            font-size: 1.05rem;
             line-height: 1.65;
             color: #94A3B8;
-            margin-bottom: 1.85rem;
+            margin-bottom: 2rem;
             max-width: 540px;
-        }
-        .secondary-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 100%;
-            padding: 0.65rem 1.25rem;
-            border-radius: 10px;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            color: #F8FAFC !important;
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 0.95rem;
-            transition: all 0.2s ease;
-        }
-        .secondary-btn:hover {
-            background: rgba(255, 255, 255, 0.1);
-            border-color: rgba(52, 211, 153, 0.45);
-            color: #34D399 !important;
         }
 
         /* Hero Right Preview Mockup */
@@ -234,7 +247,7 @@ def render_landing_page():
         /* Section Headers */
         .section-header {
             text-align: center;
-            margin-top: 4.5rem;
+            margin-top: 5rem;
             margin-bottom: 2.75rem;
         }
         .section-eyebrow {
@@ -257,6 +270,7 @@ def render_landing_page():
             font-size: 1rem;
             max-width: 600px;
             margin: 0 auto;
+            line-height: 1.6;
         }
 
         /* Feature Cards */
@@ -269,8 +283,10 @@ def render_landing_page():
             background: rgba(15, 23, 42, 0.55);
             border: 1px solid rgba(255, 255, 255, 0.08);
             border-radius: 16px;
-            padding: 1.65rem;
+            padding: 1.75rem;
             transition: all 0.25s ease;
+            display: flex;
+            flex-direction: column;
         }
         .feature-card:hover {
             transform: translateY(-4px);
@@ -278,23 +294,22 @@ def render_landing_page():
             background: rgba(15, 23, 42, 0.85);
             box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
         }
-        .feature-icon {
+        .feature-icon-wrapper {
             width: 44px;
             height: 44px;
             border-radius: 10px;
-            background: rgba(16, 185, 129, 0.14);
+            background: rgba(16, 185, 129, 0.12);
             border: 1px solid rgba(16, 185, 129, 0.3);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.3rem;
-            margin-bottom: 1.15rem;
+            margin-bottom: 1.25rem;
         }
         .feature-title {
             font-size: 1.12rem;
             font-weight: 700;
             color: #FFFFFF;
-            margin-bottom: 0.5rem;
+            margin-bottom: 0.55rem;
         }
         .feature-text {
             font-size: 0.92rem;
@@ -316,14 +331,15 @@ def render_landing_page():
             position: relative;
         }
         .step-num {
-            font-size: 0.8rem;
+            font-size: 0.78rem;
             font-weight: 800;
             color: #022C22;
             background: #34D399;
             padding: 4px 10px;
             border-radius: 6px;
             display: inline-block;
-            margin-bottom: 1rem;
+            margin-bottom: 1.1rem;
+            letter-spacing: 0.05em;
         }
 
         /* Why WattWise Section */
@@ -331,14 +347,14 @@ def render_landing_page():
             background: rgba(15, 23, 42, 0.6);
             border: 1px solid rgba(52, 211, 153, 0.22);
             border-radius: 20px;
-            padding: 2.5rem;
-            margin-top: 4rem;
+            padding: 2.75rem 2.25rem;
+            margin-top: 4.5rem;
         }
         .why-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
             gap: 1.15rem;
-            margin-top: 1.5rem;
+            margin-top: 1.75rem;
         }
         .why-item {
             display: flex;
@@ -350,18 +366,20 @@ def render_landing_page():
             border: 1px solid rgba(255, 255, 255, 0.06);
             color: #E2E8F0;
             font-weight: 500;
-            font-size: 0.96rem;
+            font-size: 0.95rem;
         }
-        .check-badge {
+        .check-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
             color: #34D399;
-            font-weight: 800;
-            font-size: 1.1rem;
+            flex-shrink: 0;
         }
 
         /* Final CTA Banner */
         .final-cta {
-            margin-top: 4.5rem;
-            padding: 3.25rem 2rem;
+            margin-top: 5rem;
+            padding: 3.5rem 2rem 2.5rem 2rem;
             border-radius: 22px;
             text-align: center;
             background: radial-gradient(circle at center, rgba(16, 185, 129, 0.2) 0%, rgba(15, 23, 42, 0.85) 75%);
@@ -371,7 +389,7 @@ def render_landing_page():
 
         /* Footer */
         .footer-box {
-            margin-top: 4rem;
+            margin-top: 4.5rem;
             padding-top: 2rem;
             border-top: 1px solid rgba(255, 255, 255, 0.08);
             display: flex;
@@ -415,7 +433,12 @@ def render_landing_page():
             """
             <div id="home" class="nav-container" style="margin-bottom: 0;">
                 <a href="#home" class="brand-logo">
-                    <span class="brand-badge">⚡</span> WattWise
+                    <span class="brand-badge">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                        </svg>
+                    </span>
+                    <span>WattWise</span>
                 </a>
                 <div class="nav-links">
                     <a href="#home">Home</a>
@@ -431,7 +454,7 @@ def render_landing_page():
         if st.button("Try WattWise →", key="nav_cta"):
             go_to_dashboard()
 
-    st.markdown("<div style='height: 2.25rem;'></div>", unsafe_allow_html=True)
+    st.markdown("<div style='height: 2.5rem;'></div>", unsafe_allow_html=True)
 
     # ---------------------------------------------------------
     # B. HERO SECTION
@@ -470,30 +493,30 @@ def render_landing_page():
             """
             <div class="dashboard-preview">
                 <div class="preview-header">
-                    <span style="font-weight: 700; font-size: 0.92rem; color: #F8FAFC;">⚡ Live Consumption Telemetry</span>
+                    <span style="font-weight: 700; font-size: 0.92rem; color: #F8FAFC;">Live Consumption Telemetry</span>
                     <span style="font-size: 0.75rem; color: #34D399; background: rgba(16,185,129,0.15); padding: 3px 9px; border-radius: 6px;">ML Model Active</span>
                 </div>
                 <div class="metric-grid">
                     <div class="metric-box">
                         <div class="metric-label">Predicted Monthly Load</div>
                         <div class="metric-val">418.4 kWh</div>
-                        <div class="metric-tag">↓ 8.4% vs. prior cycle</div>
+                        <div class="metric-tag">8.4% reduction vs. prior cycle</div>
                     </div>
                     <div class="metric-box">
                         <div class="metric-label">Estimated Tariff Bill</div>
                         <div class="metric-val">₹3,140</div>
-                        <div class="metric-tag">✓ Within target budget</div>
+                        <div class="metric-tag">Within target budget</div>
                     </div>
                 </div>
                 <div style="font-size: 0.78rem; color: #94A3B8; margin-bottom: 0.5rem; display: flex; justify-content: space-between;">
                     <span>7-Day Load & Anomaly Scan</span>
-                    <span style="color: #F59E0B;">● 1 Spike Flagged</span>
+                    <span style="color: #F59E0B;">1 Outlier Detected</span>
                 </div>
                 <div class="chart-bars">
                     <div class="bar" style="height: 48%;"></div>
                     <div class="bar" style="height: 62%;"></div>
                     <div class="bar" style="height: 55%;"></div>
-                    <div class="bar anomaly" style="height: 92%;" title="Unusual spike detected"></div>
+                    <div class="bar anomaly" style="height: 92%;" title="Unusual consumption spike"></div>
                     <div class="bar" style="height: 58%;"></div>
                     <div class="bar" style="height: 45%;"></div>
                     <div class="bar" style="height: 51%;"></div>
@@ -504,7 +527,7 @@ def render_landing_page():
         )
 
     # ---------------------------------------------------------
-    # C. FEATURES SECTION
+    # C. FEATURES SECTION (Using SVG Icons instead of Emojis)
     # ---------------------------------------------------------
     st.markdown(
         """
@@ -518,32 +541,68 @@ def render_landing_page():
 
         <div class="feature-grid">
             <div class="feature-card">
-                <div class="feature-icon">📈</div>
+                <div class="feature-icon-wrapper">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                        <polyline points="17 6 23 6 23 12"></polyline>
+                    </svg>
+                </div>
                 <div class="feature-title">AI Consumption Forecasting</div>
                 <div class="feature-text">Predict future electricity consumption using machine learning models trained on your historical usage trends.</div>
             </div>
             <div class="feature-card">
-                <div class="feature-icon">🚨</div>
+                <div class="feature-icon-wrapper">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                        <line x1="12" y1="9" x2="12" y2="13"></line>
+                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                    </svg>
+                </div>
                 <div class="feature-title">Anomaly Detection</div>
                 <div class="feature-text">Identify unusual electricity consumption patterns and unexpected load spikes before they inflate your bill.</div>
             </div>
             <div class="feature-card">
-                <div class="feature-icon">🔌</div>
+                <div class="feature-icon-wrapper">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                    </svg>
+                </div>
                 <div class="feature-title">Appliance Intelligence</div>
                 <div class="feature-text">Understand how much electricity individual appliances consume to pinpoint high-draw household devices.</div>
             </div>
             <div class="feature-card">
-                <div class="feature-icon">🧾</div>
+                <div class="feature-icon-wrapper">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                    </svg>
+                </div>
                 <div class="feature-title">Smart Bill Estimation</div>
                 <div class="feature-text">Estimate electricity bills accurately based on projected kWh consumption and applicable slab tariffs.</div>
             </div>
             <div class="feature-card">
-                <div class="feature-icon">🌱</div>
+                <div class="feature-icon-wrapper">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2a10 10 0 0 1 10 10c0 5.52-4.48 10-10 10S2 17.52 2 12 6.48 2 12 2z"></path>
+                        <path d="M12 6v6l4 2"></path>
+                    </svg>
+                </div>
                 <div class="feature-title">Energy Optimization</div>
                 <div class="feature-text">Receive personalized, data-backed recommendations to reduce electricity waste and balance peak loads.</div>
             </div>
             <div class="feature-card">
-                <div class="feature-icon">📊</div>
+                <div class="feature-icon-wrapper">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="20" x2="18" y2="10"></line>
+                        <line x1="12" y1="20" x2="12" y2="4"></line>
+                        <line x1="6" y1="20" x2="6" y2="14"></line>
+                    </svg>
+                </div>
                 <div class="feature-title">Consumption Analytics</div>
                 <div class="feature-text">Explore electricity usage through interactive charts, time-of-day heatmaps, and visual insights.</div>
             </div>
@@ -600,11 +659,46 @@ def render_landing_page():
                 </p>
             </div>
             <div class="why-grid">
-                <div class="why-item"><span class="check-badge">✓</span> Data-driven energy insights</div>
-                <div class="why-item"><span class="check-badge">✓</span> Smarter electricity consumption habits</div>
-                <div class="why-item"><span class="check-badge">✓</span> Early identification of unusual usage</div>
-                <div class="why-item"><span class="check-badge">✓</span> Better energy management decisions</div>
-                <div class="why-item" style="grid-column: span 2;"><span class="check-badge">✓</span> Potential cost and energy savings through targeted optimization</div>
+                <div class="why-item">
+                    <span class="check-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </span>
+                    <span>Data-driven energy insights</span>
+                </div>
+                <div class="why-item">
+                    <span class="check-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </span>
+                    <span>Smarter electricity consumption habits</span>
+                </div>
+                <div class="why-item">
+                    <span class="check-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </span>
+                    <span>Early identification of unusual usage</span>
+                </div>
+                <div class="why-item">
+                    <span class="check-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </span>
+                    <span>Better energy management decisions</span>
+                </div>
+                <div class="why-item" style="grid-column: span 2;">
+                    <span class="check-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </span>
+                    <span>Potential cost and energy savings through targeted optimization</span>
+                </div>
             </div>
         </div>
         """,
@@ -630,7 +724,7 @@ def render_landing_page():
 
     _, final_btn_col, _ = st.columns([1.3, 1, 1.3])
     with final_btn_col:
-        st.markdown("<div style='margin-top: -1.1rem;'></div>", unsafe_allow_html=True)
+        st.markdown("<div style='margin-top: 0.25rem;'></div>", unsafe_allow_html=True)
         if st.button("Try WattWise Now →", key="final_cta"):
             go_to_dashboard()
 
@@ -642,7 +736,12 @@ def render_landing_page():
         <div class="footer-box">
             <div>
                 <div class="brand-logo" style="font-size: 1.15rem; margin-bottom: 0.35rem;">
-                    <span class="brand-badge" style="font-size: 0.9rem;">⚡</span> WattWise
+                    <span class="brand-badge">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                        </svg>
+                    </span>
+                    <span>WattWise</span>
                 </div>
                 <div>AI-Based Electricity Consumption Analyzer & Energy Intelligence Platform.</div>
             </div>
