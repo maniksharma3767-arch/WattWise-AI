@@ -45,15 +45,15 @@ from views.recommendations_page import render_recommendations
 from views.reports import render_reports
 
 PAGES = {
-    "About": "About",
-    "Dashboard": "Dashboard",
-    "Add Consumption Data": "Add Consumption Data",
-    "Bill Estimator": "Bill Estimator",
-    "Appliance Analyzer": "Appliance Analyzer",
-    "ML Prediction": "ML Prediction",
-    "Anomaly Detection": "Anomaly Detection",
-    "Energy Recommendations": "Energy Recommendations",
-    "Reports & Data": "Reports & Data",
+    "🏠  About": "About",
+    "📊  Dashboard": "Dashboard",
+    "➕  Add Consumption Data": "Add Consumption Data",
+    "💰  Bill Estimator": "Bill Estimator",
+    "🔌  Appliance Analyzer": "Appliance Analyzer",
+    "🤖  ML Prediction": "ML Prediction",
+    "🚨  Anomaly Detection": "Anomaly Detection",
+    "💡  Energy Recommendations": "Energy Recommendations",
+    "📋  Reports & Data": "Reports & Data",
 }
 
 with st.sidebar:
@@ -67,6 +67,8 @@ with st.sidebar:
         '</div>',
         unsafe_allow_html=True,
     )
+
+    st.markdown('<div class="sidebar-nav-heading">Navigation</div>', unsafe_allow_html=True)
 
     selected = st.radio(
         "Navigation",

@@ -210,8 +210,17 @@ section[data-testid="stSidebar"] * { color: var(--ww-sidebar-text); }
 .sidebar-brand-text { display: grid; gap: .08rem; }
 .brand-title { color: var(--ww-sidebar-heading) !important; font-weight: 750; font-size: 1.02rem; letter-spacing: -.02em; }
 .brand-subtitle { color: #98a4c6 !important; font-size: .72rem; font-weight: 550; letter-spacing: .035em; text-transform: uppercase; }
-section[data-testid="stSidebar"] [data-testid="stRadio"] { gap: .26rem; }
-section[data-testid="stSidebar"] [data-testid="stRadio"] label { border: 1px solid transparent; border-radius: 10px; padding: .58rem .62rem !important; margin: 0 !important; min-height: auto !important; cursor: pointer; }
+/* Navigation section heading (ChatGPT-style) */
+.sidebar-nav-heading {
+    color: #7a89aa !important;
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    margin: .6rem 0 .4rem .3rem;
+}
+section[data-testid="stSidebar"] [data-testid="stRadio"] { gap: .15rem; }
+section[data-testid="stSidebar"] [data-testid="stRadio"] label { border: 1px solid transparent; border-radius: 10px; padding: .52rem .7rem !important; margin: 0 !important; min-height: auto !important; cursor: pointer; display: flex; align-items: center; }
 section[data-testid="stSidebar"] [data-testid="stRadio"] label:hover { background: rgba(255, 255, 255, .075); }
 section[data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) { background: rgba(132, 125, 255, .18); border-color: rgba(154, 149, 255, .28); }
 section[data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) * { color: #fff !important; font-weight: 650; }
