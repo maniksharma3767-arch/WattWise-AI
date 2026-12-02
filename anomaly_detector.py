@@ -108,7 +108,8 @@ def detect_anomalies(
         df["roll_mean"] = global_mean
         df["roll_std"] = global_std if global_std > 0 else 1.0
 
-    safe_std = df["roll_std"].replace(0, 1.0).fillna(1.0)
+    min_meaningful_std = max(global_std, global_mean * 0.05, 1.0)
+    safe_std = df["roll_std"].where(df["roll_std"] > 0, min_meaningful_std).fillna(min_meaningful_std)
     df["z_score"] = (df["kwh"] - df["roll_mean"]) / safe_std
     df["threshold_high"] = df["roll_mean"] + z_high * safe_std
     df["threshold_low"] = np.maximum(0.0, df["roll_mean"] + z_low * safe_std)
