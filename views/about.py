@@ -135,7 +135,17 @@ def render_about() -> None:
   </article>
 </section>
 <aside class="ww-about-callout">
-  <div><strong>Your data stays local.</strong><p>WattWise stores the information you enter on this installation and does not require a cloud account to provide its core analysis.</p></div>
+  <div class="ww-about-callout-icon" aria-hidden="true">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+      <rect x="9" y="11" width="6" height="5" rx="1"></rect>
+      <path d="M10 11V9a2 2 0 1 1 4 0v2"></path>
+    </svg>
+  </div>
+  <div class="ww-about-callout-content">
+    <strong>Your data stays local.</strong>
+    <p>WattWise stores the information you enter on this installation and does not require a cloud account to provide its core analysis.</p>
+  </div>
 </aside>
 """,
         unsafe_allow_html=True,
