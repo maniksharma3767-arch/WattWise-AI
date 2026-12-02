@@ -53,6 +53,7 @@ else:
     inject_global_styles()
 
     PAGES = {
+        "🏠  About": "About",
         "📊  Dashboard": "Dashboard",
         "📈  Consumption Analytics": "Consumption Analytics",
         "🤖  ML Forecasting": "ML Forecasting",
@@ -62,7 +63,6 @@ else:
         "💰  Bill Estimator": "Bill Estimator",
         "➕  Add Consumption Data": "Add Consumption Data",
         "📋  Reports & Data": "Reports & Data",
-        "🏠  About": "About",
     }
 
     default_index = 0

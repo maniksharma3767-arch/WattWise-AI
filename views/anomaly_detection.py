@@ -141,6 +141,80 @@ def _inject_anomaly_styles() -> None:
             line-height: 1.45;
             margin: 0;
         }
+        /* Improved Detection Sensitivity typography, spacing, and pill-radio cards */
+        section[data-testid="stMain"] [data-testid="stRadio"] [data-testid="stWidgetLabel"] {
+            display: flex !important;
+            align-items: center !important;
+            gap: 0.4rem !important;
+            margin-bottom: 0.35rem !important;
+        }
+        section[data-testid="stMain"] [data-testid="stRadio"] [data-testid="stWidgetLabel"] p {
+            font-size: 1.1rem !important;
+            font-weight: 700 !important;
+            color: var(--ww-text) !important;
+            line-height: 1.4 !important;
+            margin: 0 !important;
+        }
+        section[data-testid="stMain"] [data-testid="stRadio"] [data-testid="stTooltipIcon"] {
+            width: 1.15rem !important;
+            height: 1.15rem !important;
+            color: var(--ww-text-muted) !important;
+            display: inline-flex !important;
+            align-items: center !important;
+        }
+        section[data-testid="stMain"] [data-testid="stRadio"] [role="radiogroup"] {
+            display: flex !important;
+            flex-wrap: wrap !important;
+            gap: 0.75rem !important;
+            margin-top: 0.25rem !important;
+            margin-bottom: 0.65rem !important;
+        }
+        section[data-testid="stMain"] [data-testid="stRadio"] label[data-baseweb="radio"] {
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 0.5rem !important;
+            background: var(--ww-surface) !important;
+            border: 1.5px solid var(--ww-border-strong) !important;
+            border-radius: 12px !important;
+            padding: 0.6rem 1.05rem !important;
+            margin: 0 !important;
+            min-height: 44px !important;
+            cursor: pointer !important;
+            box-shadow: 0 1px 2px rgba(20, 27, 53, .04) !important;
+            transition: all 0.18s var(--ww-ease) !important;
+        }
+        section[data-testid="stMain"] [data-testid="stRadio"] label[data-baseweb="radio"]:hover {
+            border-color: var(--ww-primary) !important;
+            background: var(--ww-surface-hover) !important;
+        }
+        section[data-testid="stMain"] [data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked) {
+            background: var(--ww-primary-soft) !important;
+            border-color: var(--ww-primary) !important;
+            box-shadow: 0 2px 10px rgba(79, 70, 229, 0.16) !important;
+        }
+        section[data-testid="stMain"] [data-testid="stRadio"] label[data-baseweb="radio"] > div:first-child {
+            display: flex !important;
+            align-items: center !important;
+            margin: 0 !important;
+        }
+        section[data-testid="stMain"] [data-testid="stRadio"] label[data-baseweb="radio"] p,
+        section[data-testid="stMain"] [data-testid="stRadio"] label[data-baseweb="radio"] span {
+            font-size: 1.03rem !important;
+            font-weight: 600 !important;
+            color: var(--ww-text) !important;
+            line-height: 1.35 !important;
+            margin: 0 !important;
+        }
+        section[data-testid="stMain"] [data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked) p {
+            color: var(--ww-primary) !important;
+            font-weight: 720 !important;
+        }
+        .ww-anom-intro {
+            color: var(--ww-text);
+            font-size: 1rem;
+            line-height: 1.58;
+            margin: 0.15rem 0 0.75rem;
+        }
         @media (max-width: 1050px) {
             .ww-anom-grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -171,10 +245,18 @@ def render_anomaly_detection() -> None:
     page_header(
         "🚨",
         "Unusual Consumption Detection",
-        "Monitor your electricity readings to identify unusually high spikes or unexpected drops.",
+        "Monitor your electricity consumption to identify unusual increases or decreases compared with your normal usage patterns.",
         badge="Consumption Monitoring",
     )
     _inject_anomaly_styles()
+
+    st.markdown(
+        '<p class="ww-anom-intro">'
+        'WattWise compares each reading against your recent usage history to highlight unexpected spikes or drops. '
+        'Receive alerts that help you understand changes in your electricity usage.'
+        '</p>',
+        unsafe_allow_html=True,
+    )
 
     st.info(
         "Unusual consumption alerts identify readings that differ from your normal usage patterns. "
