@@ -81,6 +81,38 @@ class TestMachineLearningForecasting(unittest.TestCase):
         self.assertEqual(res_tiny["status"], "insufficient_data")
         self.assertIsNone(res_tiny["predicted_kwh"])
 
+        # Same single date repeated 6 times should report insufficient date diversity
+        same_date_df = pd.DataFrame({
+            "date": ["2026-12-01"] * 6,
+            "kwh": [100.0] * 6,
+            "tariff": [6.5] * 6,
+        })
+        res_same = evaluate_and_compare_models(same_date_df)
+        self.assertEqual(res_same["status"], "insufficient_data")
+
+    def test_dec_to_jan_small_irregular_dataset_no_zero_collapse(self):
+        # Regression test for 7 records spanning Oct-Dec predicting January cleanly (> 0 kWh)
+        df_irr = pd.DataFrame([
+            {"date": "2026-10-17", "kwh": 250.0, "tariff": 6.50},
+            {"date": "2026-10-20", "kwh": 250.0, "tariff": 6.50},
+            {"date": "2026-11-24", "kwh": 250.0, "tariff": 6.50},
+            {"date": "2026-11-24", "kwh": 250.0, "tariff": 6.50},
+            {"date": "2026-11-24", "kwh": 13.0, "tariff": 2.25},
+            {"date": "2026-12-02", "kwh": 250.0, "tariff": 6.50},
+            {"date": "2026-12-02", "kwh": 50.0, "tariff": 3.00},
+        ])
+        res = evaluate_and_compare_models(df_irr)
+        self.assertEqual(res["status"], "ok")
+        nm = res["forecast_next_month"]
+        self.assertEqual(nm["period"], "January 2027")
+        self.assertGreater(nm["linear_regression"], 0.0)
+        self.assertGreater(nm["random_forest"], 0.0)
+        self.assertGreater(nm["best"], 0.0)
+        self.assertGreater(nm["estimated_cost"], 0.0)
+        self.assertIsNone(res["accuracy_pct"])  # No hold-out split for < 10 valid rows
+        self.assertTrue((res["forecast_7days"]["predicted_kwh"] > 0.0).all())
+        self.assertTrue((res["forecast_7days"]["estimated_cost"] > 0.0).all())
+
 
 class TestAnomalyDetection(unittest.TestCase):
     """Component 2: Dual-Engine Anomaly Detection Validation"""

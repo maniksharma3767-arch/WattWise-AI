@@ -73,7 +73,6 @@ def render_analytics():
     mom_df = analytics["mom_df"]
     seasonal_df = analytics["seasonal_df"]
     category_df = analytics["category_df"]
-    trend_df = analytics["trend_df"]
     peak_periods = analytics["peak_periods"]
 
     # ── Row 1: Key Statistical KPIs ──────────────────────────────────────────
@@ -91,50 +90,7 @@ def render_analytics():
 
     st.markdown("<div style='height: 0.8rem;'></div>", unsafe_allow_html=True)
 
-    # ── Row 2: Daily Line Chart & Historical Moving Averages ───────────────────
-    st.subheader("Historical Consumption Trend & Moving Averages")
-    fig_trend = go.Figure()
-
-    # Actual points and line
-    fig_trend.add_trace(go.Scatter(
-        x=trend_df["date"], y=trend_df["kwh"],
-        mode="lines+markers",
-        name="Actual (kWh)",
-        line=dict(color=colors["primary"], width=2.5),
-        marker=dict(size=7),
-        hovertemplate="<b>%{x|%d %b %Y}</b><br>Actual: %{y:.1f} kWh<extra></extra>",
-    ))
-
-    # 3-period moving average
-    fig_trend.add_trace(go.Scatter(
-        x=trend_df["date"], y=trend_df["rolling_3"],
-        mode="lines",
-        name="3-Period Moving Avg",
-        line=dict(color=colors["secondary"], width=2, dash="dash"),
-        hovertemplate="3-Period MA: %{y:.1f} kWh<extra></extra>",
-    ))
-
-    # 7-period moving average
-    if len(trend_df) >= 7:
-        fig_trend.add_trace(go.Scatter(
-            x=trend_df["date"], y=trend_df["rolling_7"],
-            mode="lines",
-            name="7-Period Moving Avg",
-            line=dict(color=colors["accent"], width=1.8, dash="dot"),
-            hovertemplate="7-Period MA: %{y:.1f} kWh<extra></extra>",
-        ))
-
-    apply_plotly_layout(
-        fig_trend,
-        height=380,
-        xaxis_title="Date",
-        yaxis_title="Electricity Consumption (kWh)",
-        legend=dict(orientation="h", yanchor="bottom", y=1.02),
-        hovermode="x unified",
-    )
-    st.plotly_chart(fig_trend, width="stretch")
-
-    # ── Row 3: Monthly Consumption & Seasonal Breakdown ──────────────────────
+    # ── Row 2: Monthly Consumption & Seasonal Breakdown ──────────────────────
     col_mon, col_season = st.columns(2)
 
     with col_mon:
