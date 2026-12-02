@@ -112,8 +112,7 @@ def render_prediction() -> None:
     page_header(
         "🔮",
         "Consumption Forecast",
-        "Estimated upcoming electricity usage and projected costs based on your historical records.",
-        badge="Usage Projection",
+        "Estimated electricity usage and projected costs.",
     )
     _inject_forecast_card_styles()
     colors = chart_palette()

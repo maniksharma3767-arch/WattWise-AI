@@ -24,8 +24,7 @@ def render_analytics():
     page_header(
         "📈",
         "Consumption Analytics",
-        "Comprehensive statistical and time-series analysis powered by Pandas and NumPy.",
-        badge="Pandas & NumPy Engine",
+        "Monthly trends, seasonal patterns, and category breakdowns.",
     )
     colors = chart_palette()
 
@@ -41,14 +40,14 @@ def render_analytics():
     df["month_str"] = df["date"].dt.strftime("%b %Y")
 
     # ── Interactive Filter Bar ───────────────────────────────────────────────
-    with st.expander("🔍 Filter Analytics Data", expanded=True):
+    with st.expander("🔍 Filters", expanded=True):
         col_f1, col_f2, col_f3 = st.columns(3)
         with col_f1:
             all_years = sorted(df["year"].unique())
-            selected_years = st.multiselect("Filter by Year", options=all_years, default=all_years)
+            selected_years = st.multiselect("Year", options=all_years, default=all_years)
         with col_f2:
             all_cats = sorted(df["category"].unique())
-            selected_cats = st.multiselect("Filter by Category", options=all_cats, default=all_cats)
+            selected_cats = st.multiselect("Category", options=all_cats, default=all_cats)
         with col_f3:
             min_date = df["date"].min().date()
             max_date = df["date"].max().date()
@@ -80,7 +79,7 @@ def render_analytics():
     c1.metric("Total Consumption", f"{summary['total_kwh']:,.1f} kWh")
     c2.metric("Avg Daily Usage", f"{summary['avg_daily_kwh']:,.1f} kWh/day")
     c3.metric("Avg Monthly Usage", f"{summary['avg_monthly_kwh']:,.1f} kWh/mo")
-    c4.metric("Std Deviation (σ)", f"{summary['std_kwh']:,.1f} kWh")
+    c4.metric("Usage Variation", f"{summary['std_kwh']:,.1f} kWh")
 
     c5, c6, c7, c8 = st.columns(4)
     c5.metric("Peak Consumption", f"{summary['max_kwh']:,.1f} kWh", help=f"Recorded on {summary['max_date']}")

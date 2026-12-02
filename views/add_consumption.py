@@ -17,16 +17,15 @@ from ui.components import page_header
 
 def render_add_consumption():
     page_header(
-        "",
+        "➕",
         "Add Consumption Data",
-        "Enter electricity consumption manually or upload a CSV file.",
+        "Log meter readings or import a CSV file.",
     )
 
     tab_manual, tab_csv = st.tabs(["Manual Entry", "CSV Upload"])
 
     # ── Tab 1: Manual Entry ────────────────────────────────────────────────────
     with tab_manual:
-        st.markdown("### Enter a Consumption Record")
         with st.form("manual_entry_form", clear_on_submit=True):
             col1, col2 = st.columns(2)
 
@@ -34,7 +33,6 @@ def render_add_consumption():
                 entry_date = st.date_input(
                     "Date",
                     value=date.today(),
-                    help="Select the billing date or meter reading date."
                 )
                 kwh = st.number_input(
                     "Electricity Consumed (kWh)",
@@ -43,7 +41,6 @@ def render_add_consumption():
                     value=250.0,
                     step=0.5,
                     format="%.1f",
-                    help="Enter the consumption in kilowatt-hours from your bill."
                 )
 
             with col2:
@@ -54,21 +51,18 @@ def render_add_consumption():
                     value=6.50,
                     step=0.25,
                     format="%.2f",
-                    help="Check your electricity bill for the per-unit rate. "
-                         "Default is ₹6.50/kWh."
+                    help="Per-unit rate from your electricity bill (default: ₹6.50/kWh).",
                 )
                 category = st.selectbox(
                     "Category",
                     options=VALID_CATEGORIES,
                     index=0,
-                    help="Select the usage category for this record."
                 )
 
             notes = st.text_area(
                 "Notes (optional)",
-                placeholder="e.g. January billing, new AC installed, etc.",
+                placeholder="e.g. January billing",
                 max_chars=300,
-                help="Optional notes for your reference."
             )
 
             submitted = st.form_submit_button("Save Record", width="stretch")
@@ -115,11 +109,10 @@ def render_add_consumption():
             display["estimated_bill"] = (display["kwh"] * display["tariff"]).round(2)
             display = display.sort_values("date", ascending=False).head(10)
             st.dataframe(
-                display[["date", "kwh", "tariff", "estimated_bill", "category", "notes", "is_sample"]].rename(columns={
-                    "date": "Date", "kwh": "kWh", "tariff": "₹/kWh",
+                display[["date", "kwh", "tariff", "estimated_bill", "category", "notes"]].rename(columns={
+                    "date": "Date", "kwh": "Usage (kWh)", "tariff": "Tariff (₹/kWh)",
                     "estimated_bill": "Est. Bill (₹)",
                     "category": "Category", "notes": "Notes",
-                    "is_sample": "Sample?"
                 }),
                 width="stretch",
                 hide_index=True,
@@ -129,29 +122,20 @@ def render_add_consumption():
 
     # ── Tab 2: CSV Upload ──────────────────────────────────────────────────────
     with tab_csv:
-        st.markdown("### Upload a CSV File")
-
         # Download sample template
         template_csv = get_sample_csv_template()
         st.download_button(
-            label="Download Sample CSV Template",
+            label="Download CSV Template",
             data=template_csv,
             file_name="wattwise_template.csv",
             mime="text/csv",
-            help="Download this template, fill it with your data, then upload here."
         )
 
-        st.markdown("""
-        **Required columns:** `date`, `kwh`, `tariff`
-        **Optional columns:** `category`, `notes`
-
-        **Date format:** YYYY-MM-DD (e.g., `2024-01-15`)
-        """)
+        st.caption("Required columns: `date` (YYYY-MM-DD), `kwh`, `tariff` · Optional: `category`, `notes`")
 
         uploaded_file = st.file_uploader(
             "Choose a CSV file",
             type=["csv"],
-            help="Upload a CSV file with your electricity consumption data."
         )
 
         if uploaded_file is not None:
@@ -164,20 +148,16 @@ def render_add_consumption():
                     st.warning(f"• {err}")
 
             if df_valid is not None and not df_valid.empty:
-                st.success(f"**{len(df_valid)} valid row(s)** found in the uploaded file.")
+                st.success(f"**{len(df_valid)} valid row(s)** ready to import.")
                 st.dataframe(df_valid, width="stretch", hide_index=True)
 
-                col_btn1, col_btn2 = st.columns(2)
-                with col_btn1:
-                    if st.button("Import All Valid Rows", width="stretch", type="primary"):
-                        records = df_valid.to_dict("records")
-                        success_count, fail_count = db.bulk_insert_consumption(records, is_sample=0)
-                        if success_count > 0:
-                            st.success(f"Imported **{success_count}** record(s) successfully.")
-                        if fail_count > 0:
-                            st.warning(f"{fail_count} row(s) failed (possible duplicate dates).")
-                with col_btn2:
-                    st.info(f"Rows to import: **{len(df_valid)}**")
+                if st.button("Import All Valid Rows", width="stretch", type="primary"):
+                    records = df_valid.to_dict("records")
+                    success_count, fail_count = db.bulk_insert_consumption(records, is_sample=0)
+                    if success_count > 0:
+                        st.success(f"Imported **{success_count}** record(s) successfully.")
+                    if fail_count > 0:
+                        st.warning(f"{fail_count} row(s) failed (possible duplicate dates).")
             elif df_valid is None:
                 st.error("Could not parse the CSV file. Please check the format and try again.")
                 for err in errors:

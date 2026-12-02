@@ -361,8 +361,7 @@ def render_appliance_analyzer() -> None:
     page_header(
         "🔌",
         "Appliance Energy Intelligence",
-        "Appliance-level power auditing, cost breakdown, and what-if efficiency simulation.",
-        badge="Energy Math Engine",
+        "Appliance usage, cost breakdown, and savings simulator.",
     )
     _inject_appliance_ui_styles()
     colors = chart_palette()
@@ -382,11 +381,6 @@ def render_appliance_analyzer() -> None:
 
     # ── Tab 1: Appliance Inventory & Visual Breakdown ─────────────────────────
     with tab_overview:
-        st.info(
-            "ℹ️ **How estimates are calculated:** Appliance figures are engineering estimates using rated wattage, "
-            "quantity, and operating schedule: Energy (kWh) = (Watts × Quantity × Hours/Day × Days/Month) ÷ 1000."
-        )
-
         if enriched.empty:
             st.warning("No appliances recorded yet. Use the **Add Appliance** tab or load sample data from **Reports & Data**.")
         else:
@@ -404,7 +398,7 @@ def render_appliance_analyzer() -> None:
             st.markdown("<div style='height: 0.65rem;'></div>", unsafe_allow_html=True)
 
             # Spacious Appliance Breakdown Cards
-            st.subheader("Appliance Breakdown Cards")
+            st.subheader("Appliance Breakdown")
             sorted_cards = enriched.sort_values("monthly_kwh", ascending=False)
             cards_parts = ['<div class="ww-inv-grid">']
             for _, row in sorted_cards.iterrows():
@@ -492,7 +486,7 @@ def render_appliance_analyzer() -> None:
                 st.plotly_chart(fig_pie, width="stretch")
 
             # Detail Table
-            st.subheader("Detailed Appliance Inventory Table")
+            st.subheader("Appliance Inventory")
             display_tbl = enriched[[
                 "rank", "name", "category", "power_watts", "quantity",
                 "hours_per_day", "days_per_month", "daily_kwh", "monthly_kwh", "monthly_cost", "pct_share"
@@ -509,9 +503,8 @@ def render_appliance_analyzer() -> None:
 
     # ── Tab 2: Add Appliance ─────────────────────────────────────────────────
     with tab_add:
-        st.markdown("### Add New Household Appliance")
         preset = st.selectbox(
-            "Choose an Appliance Preset to Autofill (Optional)",
+            "Appliance Preset (Optional)",
             options=list(APPLIANCE_PRESETS.keys()),
         )
         p_watts, p_hours, p_days = APPLIANCE_PRESETS.get(preset, (100.0, 4.0, 30))
@@ -573,7 +566,6 @@ def render_appliance_analyzer() -> None:
 
     # ── Tab 3: Edit / Delete Appliance ───────────────────────────────────────
     with tab_edit:
-        st.markdown("### Edit or Delete Existing Appliance Records")
         if df.empty:
             st.info("No appliances available to edit or delete.")
         else:
@@ -630,11 +622,7 @@ def render_appliance_analyzer() -> None:
 
     # ── Tab 4: Interactive 'What-If' Efficiency Insight Simulator ────────────
     with tab_simulator:
-        st.markdown("### 💡 Interactive Appliance Efficiency Simulator ('What-If' Analysis)")
-        st.markdown(
-            "Test energy conservation scenarios in real time. Select an appliance and adjust daily operating hours "
-            "to simulate energy savings in kilowatt-hours and monthly cost reduction."
-        )
+        st.markdown("### 💡 Efficiency Simulator")
 
         if enriched.empty:
             st.info("Please profile appliances first to run what-if simulations.")
@@ -669,9 +657,9 @@ def render_appliance_analyzer() -> None:
 
                 formula_html = (
                     '<div class="ww-sim-formula">'
-                    '<strong>Mathematical Calculation</strong>'
-                    f'<p class="ww-sim-formula-row"><strong>Original:</strong> ({sim_watts:.0f}W × {sim_orig_hrs:.1f} hrs × {sim_qty} unit(s) × {sim_days} days) ÷ 1000 = <strong>{sim_orig_kwh:.1f} kWh/mo</strong></p>'
-                    f'<p class="ww-sim-formula-row"><strong>Simulated:</strong> ({sim_watts:.0f}W × {new_sim_hours:.1f} hrs × {sim_qty} unit(s) × {sim_days} days) ÷ 1000 = <strong>{new_sim_kwh:.1f} kWh/mo</strong></p>'
+                    '<strong>Usage Comparison</strong>'
+                    f'<p class="ww-sim-formula-row"><strong>Original:</strong> {sim_watts:.0f}W × {sim_orig_hrs:.1f} hrs/day × {sim_qty} × {sim_days}d = <strong>{sim_orig_kwh:.1f} kWh/mo</strong></p>'
+                    f'<p class="ww-sim-formula-row"><strong>Simulated:</strong> {sim_watts:.0f}W × {new_sim_hours:.1f} hrs/day × {sim_qty} × {sim_days}d = <strong>{new_sim_kwh:.1f} kWh/mo</strong></p>'
                     '</div>'
                 )
                 st.markdown(formula_html, unsafe_allow_html=True)

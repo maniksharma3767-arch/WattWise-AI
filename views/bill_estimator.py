@@ -18,28 +18,21 @@ from ui.theme import apply_plotly_layout, chart_palette
 
 def render_bill_estimator():
     page_header(
-        "",
+        "💰",
         "Electricity Bill Estimator",
-        "Estimate bills using flat rate or progressive slab pricing.",
+        "Estimate bills using flat-rate or tiered slab pricing.",
     )
     colors = chart_palette()
 
     st.info(
-        "**Note:** This estimator provides an approximate bill amount. "
-        "Actual bills may include fixed charges, fuel surcharge, taxes, and "
-        "subsidies not captured here. Always verify with your official electricity bill."
+        "**Note:** Estimates exclude fixed utility surcharges, taxes, and subsidies unless entered below. "
+        "Verify with your official electricity bill."
     )
 
     tab_simple, tab_slab = st.tabs(["Simple (Flat Rate)", "Tiered (Slab Rate)"])
 
     # ── Tab 1: Simple flat-rate ────────────────────────────────────────────────
     with tab_simple:
-        st.markdown("### Simple Bill Estimate")
-        st.markdown("""
-        **Formula:** `Estimated Bill (₹) = Consumption (kWh) × Tariff (₹/kWh)`
-
-        This basic method is suitable when you have a fixed per-unit rate.
-        """)
 
         col1, col2 = st.columns(2)
         with col1:
@@ -67,10 +60,7 @@ def render_bill_estimator():
                 col_b.metric("Tariff", f"₹{result['tariff_per_unit']:.2f}/kWh")
                 col_c.metric("Estimated Bill", f"₹{result['total_bill']:,.2f}")
 
-                st.success(
-                    f"**Estimated Monthly Bill: ₹{result['total_bill']:,.2f}**\n\n"
-                    f"*{result['note']}*"
-                )
+                st.success(f"**Estimated Monthly Bill: ₹{result['total_bill']:,.2f}**")
 
                 # Gauge chart
                 fig = go.Figure(go.Indicator(
@@ -96,13 +86,6 @@ def render_bill_estimator():
 
     # ── Tab 2: Slab-based ─────────────────────────────────────────────────────
     with tab_slab:
-        st.markdown("### Tiered Slab-Based Bill Estimate")
-        st.markdown("""
-        Many electricity boards in India use progressive tariff slabs —
-        higher consumption attracts higher rates for the additional units.
-        The default slabs shown are approximate examples.
-        """)
-
         col1, col2, col3 = st.columns(3)
         with col1:
             kwh_slab = st.number_input(
@@ -126,8 +109,8 @@ def render_bill_estimator():
                 help="Enter the total tax/surcharge percentage if applicable."
             )
 
-        st.markdown("#### Tariff Slabs (Editable)")
-        st.caption("These are example slabs. Edit the rates to match your state's tariff schedule.")
+        st.markdown("#### Tariff Slabs")
+        st.caption("Edit rates to match your electricity provider.")
 
         # Show default slabs in a table for reference
         slab_data = []
@@ -180,14 +163,12 @@ def render_bill_estimator():
                 | **Total Bill** | **₹{result['total_bill']:,.2f}** |
                 """)
 
-                st.caption(f"*{result['note']}*")
-
             except ValueError as e:
                 st.error(str(e))
 
     # ── Historical Bill Comparison ─────────────────────────────────────────────
     st.markdown("---")
-    st.subheader("Historical Bill Estimates from Your Data")
+    st.subheader("Historical Bill Estimates")
     df = db.get_all_consumption()
     if not df.empty:
         df["date"] = pd.to_datetime(df["date"])

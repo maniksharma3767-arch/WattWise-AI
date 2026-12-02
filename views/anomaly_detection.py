@@ -239,8 +239,7 @@ def render_anomaly_detection() -> None:
     page_header(
         "🚨",
         "Unusual Consumption Detection",
-        "Monitor your electricity consumption to identify unusual increases or decreases compared with your normal usage patterns.",
-        badge="Consumption Monitoring",
+        "Identify unusual increases or decreases in electricity usage.",
     )
     _inject_anomaly_styles()
 

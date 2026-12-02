@@ -33,8 +33,8 @@ def render_dashboard():
     page_header(
         "⚡",
         "WattWise Dashboard",
-        "AI-based electricity consumption analyzer — real-time overview",
-        badge="Live analytics",
+        "Overview of your electricity usage and estimated costs.",
+        badge="Live",
         badge_live=True,
     )
     colors = chart_palette()
@@ -88,7 +88,7 @@ def render_dashboard():
                 f"{pred_result['predicted_kwh']:,.1f} kWh"
             )
         else:
-            _kpi_card("ML Prediction", "Calibrating")
+            _kpi_card("Next Month Forecast", "Needs More Data")
 
     st.markdown("<div style='height: 0.5rem;'></div>", unsafe_allow_html=True)
 
@@ -115,9 +115,9 @@ def render_dashboard():
                 fig.add_trace(go.Scatter(
                     x=hist["date"], y=hist["predicted_kwh"],
                     mode="lines",
-                    name="Model Fit",
+                    name="Projected Trend",
                     line=dict(color=colors["accent"], width=2, dash="dot"),
-                    hovertemplate="<b>Model: %{y:.1f} kWh</b><extra></extra>"
+                    hovertemplate="<b>Projected: %{y:.1f} kWh</b><extra></extra>"
                 ))
 
         anomalies = anomaly_result.get("anomalies", pd.DataFrame())
@@ -173,6 +173,8 @@ def render_dashboard():
         if not anomalies.empty:
             alerts_items = []
             for _, row in anomalies.iterrows():
+                dev_pct = float(row.get("deviation_pct", 0.0))
+                direction = "above" if dev_pct >= 0 else "below"
                 alerts_items.append(
                     f'<div class="alert-card warning">'
                     f'<div class="alert-head">'
@@ -180,7 +182,7 @@ def render_dashboard():
                     f'<span class="alert-date">{pd.to_datetime(row["date"]).strftime("%d %b %Y")}</span>'
                     f'</div>'
                     f'<p class="alert-desc">'
-                    f'Recorded <strong>{row["kwh"]:.1f} kWh</strong> ({row["deviation_pct"]:.0f}% above 5-period rolling average).'
+                    f'Recorded <strong>{row["kwh"]:.1f} kWh</strong> ({abs(dev_pct):.0f}% {direction} recent average).'
                     f'</p>'
                     f'</div>'
                 )

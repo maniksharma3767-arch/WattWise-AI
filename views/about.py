@@ -89,7 +89,7 @@ def render_about() -> None:
   <article class="ww-capability">
     <span class="ww-capability-icon">⌁</span>
     <h3>Spot unexpected usage</h3>
-    <p>Statistical monitoring highlights periods that differ meaningfully from recent consumption patterns.</p>
+    <p>Usage monitoring highlights periods that differ noticeably from recent consumption patterns.</p>
   </article>
   <article class="ww-capability">
     <span class="ww-capability-icon">◒</span>

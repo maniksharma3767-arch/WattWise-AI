@@ -29,15 +29,8 @@ PRIORITY_COLORS = {
 def render_recommendations():
     page_header(
         "💡",
-        "Energy Optimization Engine",
-        "Data-driven, formula-backed energy conservation strategies and financial savings calculator.",
-        badge="Rule-Based Intelligence",
-    )
-
-    st.info(
-        "**Transparent Methodology:** Recommendations are **dynamically generated** by auditing your real "
-        "consumption records, high-draw appliances, and detected anomaly events. Every projected saving "
-        "includes its explicit mathematical formula and stated assumptions."
+        "Energy Optimization",
+        "Practical ways to reduce electricity usage and monthly bills.",
     )
 
     # Load records
@@ -112,8 +105,8 @@ def render_recommendations():
         st.info("No strategies match the selected priority filter.")
         return
 
-    # ── Recommendation Cards with Full Mathematical Transparency ────────────
-    st.subheader(f"Recommended Strategies ({len(filtered_recs)} Available)")
+    # ── Recommendation Cards ─────────────────────────────────────────────────
+    st.subheader(f"Recommended Actions ({len(filtered_recs)})")
 
     for i, r in enumerate(filtered_recs):
         priority = r["priority"]
@@ -122,14 +115,14 @@ def render_recommendations():
         with st.container():
             st.markdown(
                 f"""
-                <div style="border-left: 5px solid {p_color}; padding: 1rem 1.2rem; margin-bottom: 1.2rem;
-                            background: rgba(255, 255, 255, 0.04); border-radius: 8px;">
+                <div style="border-left: 5px solid {p_color}; border: 1px solid var(--ww-border); border-left-width: 5px; border-left-color: {p_color}; padding: 1rem 1.2rem; margin-bottom: 0.9rem;
+                            background: var(--ww-surface); box-shadow: var(--ww-shadow); border-radius: 12px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
-                        <h4 style="margin: 0; font-size: 1.05rem;">{r['title']}</h4>
+                        <h4 style="margin: 0; font-size: 1.05rem; color: var(--ww-text);">{r['title']}</h4>
                         <span style="background: {p_color}; color: #fff; padding: 0.2rem 0.6rem; border-radius: 999px;
                                      font-size: 0.72rem; font-weight: 700;">{priority} Priority</span>
                     </div>
-                    <p style="margin: 0.3rem 0 0.8rem; font-size: 0.9rem; line-height: 1.5;">{r['description']}</p>
+                    <p style="margin: 0.3rem 0 0; font-size: 0.92rem; line-height: 1.5; color: var(--ww-text-muted);">{r['description']}</p>
                 </div>
                 """,
                 unsafe_allow_html=True,
@@ -137,22 +130,16 @@ def render_recommendations():
 
             # Savings metrics cards
             s1, s2, s3, s4 = st.columns(4)
-            s1.metric("Current Consumption", f"{r['current_kwh']:.1f} kWh")
-            s2.metric("Target Consumption", f"{r['suggested_kwh']:.1f} kWh")
-            s3.metric("Estimated Units Saved", f"{r['units_saved']:.1f} kWh/mo")
-            s4.metric("Financial Savings", f"₹{r['monthly_savings_inr']:,.0f}/mo", help=f"₹{r['annual_savings_inr']:,.0f} per year")
+            s1.metric("Current Usage", f"{r['current_kwh']:.1f} kWh")
+            s2.metric("Target Usage", f"{r['suggested_kwh']:.1f} kWh")
+            s3.metric("Estimated Savings", f"{r['units_saved']:.1f} kWh/mo")
+            s4.metric("Cost Savings", f"₹{r['monthly_savings_inr']:,.0f}/mo", help=f"₹{r['annual_savings_inr']:,.0f} per year")
 
-            # Mathematical Formula & Assumptions Expander
-            with st.expander(f"📐 View Calculation Formula & Assumptions for: {r['title']}", expanded=False):
-                st.markdown(f"**Mathematical Formula:** `{r['formula']}`")
-                st.markdown(f"**Stated Assumptions:** *{r['assumption']}*")
-                st.markdown(f"**Triggering Data Basis:** `{r['basis']}`")
-
-            st.markdown("<div style='height: 0.5rem;'></div>", unsafe_allow_html=True)
+            st.markdown("<div style='height: 0.6rem;'></div>", unsafe_allow_html=True)
 
     # ── Priority Distribution Visual ─────────────────────────────────────────
     st.markdown("---")
-    st.subheader("Strategy Distribution by Priority")
+    st.subheader("Savings by Priority")
     p_df = pd.DataFrame([
         {"Priority": "High", "Count": high_count, "Monthly Savings (₹)": sum(r["monthly_savings_inr"] for r in recs if r["priority"] == "High")},
         {"Priority": "Medium", "Count": med_count, "Monthly Savings (₹)": sum(r["monthly_savings_inr"] for r in recs if r["priority"] == "Medium")},
