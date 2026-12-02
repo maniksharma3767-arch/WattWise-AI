@@ -81,13 +81,10 @@ else:
             unsafe_allow_html=True,
         )
 
-        st.markdown('<div class="sidebar-nav-heading">Navigation</div>', unsafe_allow_html=True)
-
         selected = st.radio(
             "Navigation",
             list(PAGES.keys()),
             index=default_index,
-            label_visibility="collapsed",
         )
 
         st.markdown(

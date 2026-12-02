@@ -210,23 +210,38 @@ section[data-testid="stSidebar"] * { color: var(--ww-sidebar-text); }
 .sidebar-brand-text { display: grid; gap: .08rem; }
 .brand-title { color: var(--ww-sidebar-heading) !important; font-weight: 750; font-size: 1.02rem; letter-spacing: -.02em; }
 .brand-subtitle { color: #98a4c6 !important; font-size: .72rem; font-weight: 550; letter-spacing: .035em; text-transform: uppercase; }
-/* Navigation section heading (ChatGPT-style) */
-.sidebar-nav-heading {
+/* Navigation section heading (single native label on stRadio) */
+section[data-testid="stSidebar"] [data-testid="stRadio"] > label,
+section[data-testid="stSidebar"] [data-testid="stRadio"] [data-testid="stWidgetLabel"] {
     color: #7a89aa !important;
-    font-size: .68rem;
-    font-weight: 700;
-    letter-spacing: .09em;
-    text-transform: uppercase;
-    margin: .6rem 0 .4rem .3rem;
+    font-size: .68rem !important;
+    font-weight: 700 !important;
+    letter-spacing: .09em !important;
+    text-transform: uppercase !important;
+    margin: .5rem 0 .25rem .3rem !important;
+    padding: 0 !important;
+    min-height: auto !important;
+    display: block !important;
+    cursor: default !important;
+    border: none !important;
+}
+section[data-testid="stSidebar"] [data-testid="stRadio"] [data-testid="stWidgetLabel"] p,
+section[data-testid="stSidebar"] [data-testid="stRadio"] > label p {
+    color: #7a89aa !important;
+    font-size: .68rem !important;
+    font-weight: 700 !important;
+    letter-spacing: .09em !important;
+    text-transform: uppercase !important;
+    margin: 0 !important;
 }
 section[data-testid="stSidebar"] [data-testid="stRadio"] { gap: .15rem; }
-section[data-testid="stSidebar"] [data-testid="stRadio"] label { border: 1px solid transparent; border-radius: 10px; padding: .52rem .7rem !important; margin: 0 !important; min-height: auto !important; cursor: pointer; display: flex; align-items: center; }
-section[data-testid="stSidebar"] [data-testid="stRadio"] label:hover { background: rgba(255, 255, 255, .075); }
-section[data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) { background: rgba(132, 125, 255, .18); border-color: rgba(154, 149, 255, .28); }
-section[data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) * { color: #fff !important; font-weight: 650; }
+section[data-testid="stSidebar"] [data-testid="stRadio"] label[data-baseweb="radio"] { border: 1px solid transparent; border-radius: 10px; padding: .52rem .7rem !important; margin: 0 !important; min-height: auto !important; cursor: pointer; display: flex; align-items: center; }
+section[data-testid="stSidebar"] [data-testid="stRadio"] label[data-baseweb="radio"]:hover { background: rgba(255, 255, 255, .075); }
+section[data-testid="stSidebar"] [data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked) { background: rgba(132, 125, 255, .18); border-color: rgba(154, 149, 255, .28); }
+section[data-testid="stSidebar"] [data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked) * { color: #fff !important; font-weight: 650; }
 section[data-testid="stSidebar"] [data-testid="stRadio"] input { display: none !important; }
 section[data-testid="stSidebar"] [data-testid="stRadio"] label[data-baseweb="radio"] > div:first-child,
-section[data-testid="stSidebar"] [data-testid="stRadio"] label > div:first-of-type:not(:has([data-testid="stMarkdownContainer"])) {
+section[data-testid="stSidebar"] [data-testid="stRadio"] label[data-baseweb="radio"] > div:first-of-type:not(:has([data-testid="stMarkdownContainer"])) {
     display: none !important;
 }
 /* Sidebar Theme Section & Selection Form */
