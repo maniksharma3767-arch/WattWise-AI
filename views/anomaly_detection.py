@@ -1,41 +1,185 @@
 """
-views/anomaly_detection.py — WattWise Anomaly Detection & Usage Monitoring Page
-Dual-engine anomaly detection using Statistical (Rolling Z-Score) and Machine Learning (Isolation Forest).
-Identifies high-consumption spikes and unusually low readings with explainable diagnostic indicators.
+views/anomaly_detection.py — WattWise Unusual Consumption Detection Page
+Consumer-friendly consumption monitoring highlighting unusually high spikes and unexpected drops.
 """
 
 from __future__ import annotations
 
-import streamlit as st
-import plotly.graph_objects as go
-import pandas as pd
-import sys
 import os
+import sys
+
+import pandas as pd
+import streamlit as st
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 import database as db
-from anomaly_detector import detect_anomalies, Z_SCORE_HIGH_THRESHOLD, Z_SCORE_LOW_THRESHOLD
+from anomaly_detector import MIN_RECORDS_FOR_IFOREST, detect_anomalies
 from ui.components import page_header
-from ui.theme import apply_plotly_layout, chart_palette
 
 
-def render_anomaly_detection():
+SENSITIVITY_THRESHOLDS = {
+    "Low Sensitivity": 2.4,
+    "Medium Sensitivity": 1.8,
+    "High Sensitivity": 1.3,
+}
+
+
+def _inject_anomaly_styles() -> None:
+    """Inject lightweight card grid styles matching WattWise's design tokens."""
+    st.markdown(
+        """
+        <style>
+        .ww-anom-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 0.85rem;
+            margin: 0.5rem 0 1.35rem;
+        }
+        .ww-anom-card {
+            background: var(--ww-surface);
+            border: 1px solid var(--ww-border);
+            border-radius: var(--ww-radius-md);
+            box-shadow: var(--ww-shadow);
+            padding: 1rem 1.05rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 118px;
+            transition: transform .18s var(--ww-ease), box-shadow .18s var(--ww-ease);
+        }
+        .ww-anom-card:hover {
+            box-shadow: var(--ww-shadow-hover);
+            transform: translateY(-2px);
+        }
+        .ww-anom-label {
+            color: var(--ww-text-muted);
+            font-size: 0.76rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+            margin: 0;
+        }
+        .ww-anom-val {
+            color: var(--ww-text);
+            font-size: clamp(1.3rem, 1.9vw, 1.65rem);
+            font-weight: 760;
+            letter-spacing: -0.03em;
+            line-height: 1.2;
+            margin: 0.35rem 0;
+        }
+        .ww-anom-sub {
+            color: var(--ww-text-muted);
+            font-size: 0.78rem;
+            margin: 0;
+        }
+        .ww-anom-status-badge {
+            display: inline-block;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 0.25rem 0.65rem;
+            width: fit-content;
+            margin: 0.3rem 0;
+        }
+        .ww-anom-status-badge.active {
+            background: var(--ww-success-soft);
+            color: var(--ww-success);
+        }
+        .ww-anom-status-badge.limited {
+            background: var(--ww-warning-soft);
+            color: var(--ww-warning);
+        }
+        .ww-alert-item {
+            background: var(--ww-surface);
+            border: 1px solid var(--ww-border);
+            border-left: 4px solid var(--ww-warning);
+            border-radius: var(--ww-radius-md);
+            box-shadow: var(--ww-shadow);
+            padding: 1rem 1.15rem;
+            margin-bottom: 0.75rem;
+        }
+        .ww-alert-item.high {
+            border-left-color: var(--ww-danger);
+        }
+        .ww-alert-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+        .ww-alert-title {
+            color: var(--ww-text);
+            font-size: 0.98rem;
+            font-weight: 720;
+            margin: 0;
+        }
+        .ww-alert-pill {
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 0.24rem 0.65rem;
+            white-space: nowrap;
+        }
+        .ww-alert-pill.high {
+            background: var(--ww-danger-soft);
+            color: var(--ww-danger);
+        }
+        .ww-alert-pill.low {
+            background: var(--ww-warning-soft);
+            color: var(--ww-warning);
+        }
+        .ww-alert-body {
+            color: var(--ww-text);
+            font-size: 0.88rem;
+            line-height: 1.5;
+            margin: 0.45rem 0 0.25rem;
+        }
+        .ww-alert-tip {
+            color: var(--ww-text-muted);
+            font-size: 0.83rem;
+            line-height: 1.45;
+            margin: 0;
+        }
+        @media (max-width: 1050px) {
+            .ww-anom-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+        @media (max-width: 600px) {
+            .ww-anom-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def _highlight_status_row(row: pd.Series) -> list[str]:
+    """Apply subtle warning/danger row tinting to unusual consumption rows."""
+    status = str(row.get("Status", ""))
+    if "High" in status:
+        return ["background-color: rgba(239, 68, 68, 0.12); font-weight: 600;"] * len(row)
+    if "Low" in status or "Unusual" in status:
+        return ["background-color: rgba(245, 158, 11, 0.14); font-weight: 600;"] * len(row)
+    return [""] * len(row)
+
+
+def render_anomaly_detection() -> None:
     page_header(
         "🚨",
-        "Unusual Usage & Anomaly Detection",
-        "Statistical (Rolling Z-Score) and Machine Learning (Isolation Forest) anomaly identification.",
-        badge="Dual-Engine Detection",
+        "Unusual Consumption Detection",
+        "Monitor your electricity readings to identify unusually high spikes or unexpected drops.",
+        badge="Consumption Monitoring",
     )
-    colors = chart_palette()
-    warning_color = colors.get("warning", "#F59E0B")
-    danger_color = colors.get("danger", "#EF4444")
-    info_color = colors.get("info", "#3B82F6")
-    primary_color = colors.get("primary", "#4F46E5")
+    _inject_anomaly_styles()
 
     st.info(
-        "**Engineering Note & Disclaimer:** Detected anomalies represent **statistical and behavioral divergence indicators** "
-        "calculated against your historical baseline. They are **not** accusations of electricity theft or verified electrical equipment faults. "
-        "They are designed to prompt targeted investigation."
+        "Unusual consumption alerts identify readings that differ from your normal usage patterns. "
+        "These alerts are intended to help you investigate possible changes in electricity consumption "
+        "and do not necessarily indicate an electrical fault or electricity theft."
     )
 
     df = db.get_all_consumption()
@@ -44,7 +188,6 @@ def render_anomaly_detection():
         st.warning("No consumption data available. Please add records or load sample data from **Reports & Data**.")
         return
 
-    # Normalize column names defensively
     cols_lower = {str(c).lower().strip(): c for c in df.columns}
     if "date" in cols_lower and cols_lower["date"] != "date":
         df = df.rename(columns={cols_lower["date"]: "date"})
@@ -52,206 +195,139 @@ def render_anomaly_detection():
         df = df.rename(columns={cols_lower["kwh"]: "kwh"})
 
     if "date" not in df.columns or "kwh" not in df.columns:
-        st.warning("Consumption data must contain 'date' and 'kwh' columns.")
+        st.warning("Consumption data must include date and usage (kWh) values.")
         return
 
+    df = df.copy()
     df["date"] = pd.to_datetime(df["date"], errors="coerce")
     df["kwh"] = pd.to_numeric(df["kwh"], errors="coerce")
     df = df.dropna(subset=["date", "kwh"])
-    df = df.sort_values("date").reset_index(drop=True)
+    df = df[df["kwh"] >= 0].sort_values("date").reset_index(drop=True)
     n = len(df)
 
     if n < 3:
-        st.info(f"Anomaly detection requires at least 3 valid records (current dataset has {n}). Please add more records or load sample data from **Reports & Data**.")
+        st.warning(
+            f"At least 3 valid consumption records are needed to monitor unusual usage "
+            f"(currently {n} record(s) available). Please add more records from **Add Consumption Data**."
+        )
         return
 
-    # ── Detection Method & Sensitivity Controls ──────────────────────────────
-    col_sel, col_mode = st.columns([3, 2])
-    with col_sel:
-        engine_choice = st.radio(
-            "Anomaly Detection Engine",
-            ["Combined (Statistical + Isolation Forest)", "Statistical Only (Z-Score)", "Isolation Forest Only (ML)"],
-            horizontal=True,
-            key="anom_engine_choice",
-        )
-    engine_key = "combined" if "Combined" in engine_choice else "statistical" if "Statistical" in engine_choice else "isolation_forest"
+    # ── Simple Detection Sensitivity Control ─────────────────────────────────
+    sensitivity = st.radio(
+        "Detection Sensitivity",
+        options=list(SENSITIVITY_THRESHOLDS.keys()),
+        index=1,
+        horizontal=True,
+        help="Low flags only major changes; High flags smaller shifts from your typical usage.",
+        key="anom_sensitivity_level",
+    )
+    z_thresh = SENSITIVITY_THRESHOLDS[sensitivity]
 
-    with col_mode:
-        z_thresh = st.slider(
-            "Sensitivity Threshold (σ)",
-            min_value=1.0,
-            max_value=3.0,
-            value=float(Z_SCORE_HIGH_THRESHOLD),
-            step=0.1,
-            help="Lower σ values increase detection sensitivity to smaller spikes/dips; higher values isolate only extreme anomalies.",
-            key="anom_sensitivity_slider",
-        )
-
-    # ── Run Detection ────────────────────────────────────────────────────────
-    result = detect_anomalies(df, method=engine_key, z_threshold_high=z_thresh, z_threshold_low=-z_thresh)
+    result = detect_anomalies(df, method="combined", z_threshold_high=z_thresh, z_threshold_low=-z_thresh)
 
     if result["status"] == "insufficient_data":
-        st.info(result["message"])
+        st.warning(
+            f"More consumption records are needed to monitor unusual usage (currently {n} record(s)). "
+            "Please add additional readings."
+        )
         return
-    elif result["status"] == "missing_columns":
+    if result["status"] == "missing_columns":
         st.warning(result["message"])
         return
 
     counts = result["counts"]
-    stats = result["stats"]
-    anomalies = result["anomalies"]
-    high_anomalies = result["high_anomalies"]
-    low_anomalies = result["low_anomalies"]
     full_df = result["full_df"]
+    flagged_df = full_df[full_df["is_anomaly"]].copy().reset_index(drop=True)
 
-    # ── Top Summary KPIs ─────────────────────────────────────────────────────
-    c1, c2, c3, c4, c5 = st.columns(5)
-    c1.metric("Records Analyzed", n)
-    c2.metric("Total Anomalies", counts["total_anomalies"], delta_color="inverse")
-    peak_val = counts.get("peak_spike_kwh", 0.0)
-    peak_str = f"Peak: {peak_val:.1f} kWh" if peak_val > 0 else "None"
-    c3.metric(
-        "High-Usage Alerts",
-        counts["high_alerts"],
-        delta=peak_str,
-        delta_color="inverse" if counts["high_alerts"] > 0 else "off",
+    has_full_history = n >= MIN_RECORDS_FOR_IFOREST
+    status_label = "Active" if has_full_history else "Limited History"
+    status_cls = "active" if has_full_history else "limited"
+    status_note = "Sufficient data available" if has_full_history else f"Add {MIN_RECORDS_FOR_IFOREST - n}+ more for full precision"
+
+    # ── 5 Summary Cards ──────────────────────────────────────────────────────
+    cards_html = (
+        '<div class="ww-anom-grid">'
+        '<div class="ww-anom-card">'
+        '<p class="ww-anom-label">Records Analyzed</p>'
+        f'<div class="ww-anom-val">{counts["total_records"]}</div>'
+        '<p class="ww-anom-sub">Readings checked</p>'
+        '</div>'
+        '<div class="ww-anom-card">'
+        '<p class="ww-anom-label">Unusual Usage Detected</p>'
+        f'<div class="ww-anom-val">{counts["total_anomalies"]}</div>'
+        '<p class="ww-anom-sub">Total alerts found</p>'
+        '</div>'
+        '<div class="ww-anom-card">'
+        '<p class="ww-anom-label">High Consumption Alerts</p>'
+        f'<div class="ww-anom-val">{counts["high_alerts"]}</div>'
+        '<p class="ww-anom-sub">Unusually high readings</p>'
+        '</div>'
+        '<div class="ww-anom-card">'
+        '<p class="ww-anom-label">Low Consumption Alerts</p>'
+        f'<div class="ww-anom-val">{counts["low_alerts"]}</div>'
+        '<p class="ww-anom-sub">Unusually low readings</p>'
+        '</div>'
+        '<div class="ww-anom-card">'
+        '<p class="ww-anom-label">Detection Status</p>'
+        f'<span class="ww-anom-status-badge {status_cls}">{status_label}</span>'
+        f'<p class="ww-anom-sub">{status_note}</p>'
+        '</div>'
+        '</div>'
     )
-    c4.metric(
-        "Low-Usage Alerts",
-        counts["low_alerts"],
-        delta=f"{counts['low_alerts']} dips" if counts["low_alerts"] > 0 else "None",
-        delta_color="normal" if counts["low_alerts"] > 0 else "off",
-    )
-    c5.metric("Model Agreement", f"{counts['method_agreement']} records", help="Observations flagged by BOTH Statistical and Isolation Forest")
+    st.markdown(cards_html, unsafe_allow_html=True)
 
-    st.markdown("<div style='height: 0.6rem;'></div>", unsafe_allow_html=True)
+    # ── Consumption History & Status Table ───────────────────────────────────
+    st.subheader("Consumption History & Status")
 
-    # ── Main Consumption & Anomaly Timeline Chart ────────────────────────────
-    st.subheader("Interactive Consumption Timeline with Anomaly Highlights")
+    def _format_status(alert_type: str) -> str:
+        if alert_type == "High Usage":
+            return "Unusual (High)"
+        if alert_type == "Low Usage":
+            return "Unusual (Low)"
+        return "Normal"
 
-    fig = go.Figure()
-
-    # Normal Consumption line
-    fig.add_trace(go.Scatter(
-        x=full_df["date"], y=full_df["kwh"],
-        mode="lines+markers",
-        name="Consumption (kWh)",
-        line=dict(color=primary_color, width=2.5),
-        marker=dict(size=7, color=primary_color),
-        hovertemplate="<b>%{x|%d %b %Y}</b><br>Consumption: %{y:.1f} kWh<extra></extra>",
-    ))
-
-    # Rolling baseline mean
-    if "roll_mean" in full_df.columns:
-        fig.add_trace(go.Scatter(
-            x=full_df["date"], y=full_df["roll_mean"],
-            mode="lines",
-            name="Rolling Baseline Mean",
-            line=dict(color=info_color, width=1.8, dash="dash"),
-            hovertemplate="Baseline: %{y:.1f} kWh<extra></extra>",
-        ))
-
-    # Statistical Upper Threshold line
-    if "threshold_high" in full_df.columns:
-        fig.add_trace(go.Scatter(
-            x=full_df["date"], y=full_df["threshold_high"],
-            mode="lines",
-            name=f"High Threshold (+{z_thresh:.1f}σ)",
-            line=dict(color=danger_color, width=1.5, dash="dot"),
-            hovertemplate="High Threshold: %{y:.1f} kWh<extra></extra>",
-        ))
-
-    # Statistical Lower Threshold line
-    if "threshold_low" in full_df.columns and full_df["threshold_low"].max() > 0:
-        fig.add_trace(go.Scatter(
-            x=full_df["date"], y=full_df["threshold_low"],
-            mode="lines",
-            name=f"Low Threshold (-{z_thresh:.1f}σ)",
-            line=dict(color=warning_color, width=1.5, dash="dot"),
-            hovertemplate="Low Threshold: %{y:.1f} kWh<extra></extra>",
-        ))
-
-    # High Anomalies Scatter (Spikes)
-    if not high_anomalies.empty:
-        fig.add_trace(go.Scatter(
-            x=high_anomalies["date"], y=high_anomalies["kwh"],
-            mode="markers",
-            name="High Usage Spike",
-            marker=dict(color="#EF4444", size=13, symbol="triangle-up", line=dict(width=2, color="#991B1B")),
-            hovertemplate="<b>HIGH SPIKE: %{y:.1f} kWh</b><br>%{x|%d %b %Y}<extra></extra>",
-        ))
-
-    # Low Anomalies Scatter (Dips)
-    if not low_anomalies.empty:
-        fig.add_trace(go.Scatter(
-            x=low_anomalies["date"], y=low_anomalies["kwh"],
-            mode="markers",
-            name="Low Usage Dip",
-            marker=dict(color="#F59E0B", size=13, symbol="triangle-down", line=dict(width=2, color="#B45309")),
-            hovertemplate="<b>LOW DIP: %{y:.1f} kWh</b><br>%{x|%d %b %Y}<extra></extra>",
-        ))
-
-    apply_plotly_layout(
-        fig,
-        height=420,
-        xaxis_title="Date",
-        yaxis_title="Consumption (kWh)",
-        legend=dict(orientation="h", yanchor="bottom", y=1.02),
-        hovermode="x unified",
-    )
-    st.plotly_chart(fig, width="stretch")
-
-    # ── Detailed Anomaly Alerts & Diagnostic Inspections ─────────────────────
-    st.markdown("---")
-    st.subheader(f"Detailed Anomaly Alerts & Explainability ({len(anomalies)} Flagged Observations)")
-
-    if anomalies.empty:
-        st.success("✓ No unusual consumption patterns detected. All records remain within standard operational bounds.")
-    else:
-        for idx, row in anomalies.iterrows():
-            date_str = pd.to_datetime(row["date"]).strftime("%A, %d %B %Y")
-            dev_val = float(row.get("deviation_pct", 0.0))
-            z_val = float(row.get("z_score", 0.0))
-            score_val = float(row.get("anomaly_score", 0.0))
-
-            with st.container():
-                st.markdown(
-                    f"#### ⚠️ {row['alert_type']}: **{row['kwh']:.1f} kWh** on {date_str}"
-                )
-                col_m1, col_m2, col_m3 = st.columns(3)
-                col_m1.metric("Deviation vs Baseline", f"{dev_val:+.1f}%")
-                col_m2.metric("Statistical Z-Score", f"{z_val:+.2f}σ")
-                col_m3.metric("Isolation Forest Score", f"{score_val:.3f}", help="Scores < 0 denote multidimensional ML outliers")
-
-                st.markdown(f"**Diagnostic Root Cause:** {row['reason']}")
-                st.markdown("---")
-
-    # ── Full Audited Records Table ───────────────────────────────────────────
-    with st.expander("📋 View Complete Dataset with Anomaly Flags & Scores", expanded=False):
-        expected_cols = ["date", "kwh", "roll_mean", "z_score", "anomaly_score", "alert_type", "stat_anomaly", "iforest_anomaly"]
-        avail_cols = [c for c in expected_cols if c in full_df.columns]
-        audit_table = full_df[avail_cols].copy()
-        if "date" in audit_table.columns:
-            audit_table["date"] = pd.to_datetime(audit_table["date"]).dt.strftime("%Y-%m-%d")
-        if "kwh" in audit_table.columns:
-            audit_table["kwh"] = audit_table["kwh"].round(1)
-        if "roll_mean" in audit_table.columns:
-            audit_table["roll_mean"] = audit_table["roll_mean"].round(1)
-        if "z_score" in audit_table.columns:
-            audit_table["z_score"] = audit_table["z_score"].round(2)
-        if "anomaly_score" in audit_table.columns:
-            audit_table["anomaly_score"] = audit_table["anomaly_score"].round(3)
-
-        col_name_map = {
-            "date": "Date",
-            "kwh": "kWh",
-            "roll_mean": "Rolling Mean",
-            "z_score": "Z-Score",
-            "anomaly_score": "IForest Score",
-            "alert_type": "Classification",
-            "stat_anomaly": "Stat Flag",
-            "iforest_anomaly": "ML Flag",
+    overview_df = pd.DataFrame(
+        {
+            "Date": pd.to_datetime(full_df["date"]).dt.strftime("%d %b %Y"),
+            "Actual Consumption": full_df["kwh"].map(lambda v: f"{v:,.1f} kWh"),
+            "Status": full_df["alert_type"].map(_format_status),
         }
-        audit_table = audit_table.rename(columns={c: col_name_map[c] for c in audit_table.columns if c in col_name_map})
-        st.dataframe(audit_table, width="stretch", hide_index=True)
+    )
+    styled_overview = overview_df.style.apply(_highlight_status_row, axis=1)
+    st.dataframe(styled_overview, width="stretch", hide_index=True)
 
+    st.markdown("<div style='height: 0.5rem;'></div>", unsafe_allow_html=True)
+
+    # ── Unusual Usage Alerts Details ─────────────────────────────────────────
+    st.subheader(f"Unusual Usage Alerts ({len(flagged_df)})")
+
+    if flagged_df.empty:
+        st.success("No unusual consumption detected. All analyzed readings fall within your expected usage patterns.")
+    else:
+        for _, row in flagged_df.iterrows():
+            is_high = row["alert_type"] == "High Usage"
+            card_cls = "high" if is_high else ""
+            pill_cls = "high" if is_high else "low"
+            pill_text = "High Consumption" if is_high else "Low Consumption"
+            date_str = pd.to_datetime(row["date"]).strftime("%A, %d %B %Y")
+            kwh_val = float(row["kwh"])
+            typical_val = float(row.get("roll_mean", kwh_val))
+            dev_pct = abs(float(row.get("deviation_pct", 0.0)))
+            direction_word = "higher than" if kwh_val >= typical_val else "lower than"
+            tip_text = (
+                "Suggested check: Review high-power appliances, extended cooling/heating usage, or overlapping billing entries."
+                if is_high
+                else "Suggested check: Verify whether this reading covers a partial period, reduced occupancy, or turned-off appliances."
+            )
+
+            alert_html = (
+                f'<div class="ww-alert-item {card_cls}">'
+                '<div class="ww-alert-top">'
+                f'<p class="ww-alert-title">{kwh_val:,.1f} kWh on {date_str}</p>'
+                f'<span class="ww-alert-pill {pill_cls}">{pill_text}</span>'
+                '</div>'
+                f'<p class="ww-alert-body">This reading is <strong>{dev_pct:.1f}% {direction_word}</strong> your recent typical average of <strong>{typical_val:,.1f} kWh</strong>.</p>'
+                f'<p class="ww-alert-tip">{tip_text}</p>'
+                '</div>'
+            )
+            st.markdown(alert_html, unsafe_allow_html=True)
