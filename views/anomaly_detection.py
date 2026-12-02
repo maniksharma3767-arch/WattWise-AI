@@ -33,7 +33,7 @@ def _inject_anomaly_styles() -> None:
             display: grid;
             grid-template-columns: repeat(5, minmax(0, 1fr));
             gap: 0.85rem;
-            margin: 0.5rem 0 1.35rem;
+            margin: 0.25rem 0 1.15rem;
         }
         .ww-anom-card {
             background: var(--ww-surface);
@@ -167,7 +167,7 @@ def _inject_anomaly_styles() -> None:
             flex-wrap: wrap !important;
             gap: 0.75rem !important;
             margin-top: 0.25rem !important;
-            margin-bottom: 0.65rem !important;
+            margin-bottom: 0.4rem !important;
         }
         section[data-testid="stMain"] [data-testid="stRadio"] label[data-baseweb="radio"] {
             display: inline-flex !important;
@@ -209,12 +209,6 @@ def _inject_anomaly_styles() -> None:
             color: var(--ww-primary) !important;
             font-weight: 720 !important;
         }
-        .ww-anom-intro {
-            color: var(--ww-text);
-            font-size: 1rem;
-            line-height: 1.58;
-            margin: 0.15rem 0 0.75rem;
-        }
         @media (max-width: 1050px) {
             .ww-anom-grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -249,20 +243,6 @@ def render_anomaly_detection() -> None:
         badge="Consumption Monitoring",
     )
     _inject_anomaly_styles()
-
-    st.markdown(
-        '<p class="ww-anom-intro">'
-        'WattWise compares each reading against your recent usage history to highlight unexpected spikes or drops. '
-        'Receive alerts that help you understand changes in your electricity usage.'
-        '</p>',
-        unsafe_allow_html=True,
-    )
-
-    st.info(
-        "Unusual consumption alerts identify readings that differ from your normal usage patterns. "
-        "These alerts are intended to help you investigate possible changes in electricity consumption "
-        "and do not necessarily indicate an electrical fault or electricity theft."
-    )
 
     df = db.get_all_consumption()
 
