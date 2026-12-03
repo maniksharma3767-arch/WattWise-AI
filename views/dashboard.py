@@ -17,7 +17,7 @@ from data_processor import compute_kpi, compute_period_change
 from prediction_model import get_prediction
 from anomaly_detector import detect_anomalies
 from ui.components import empty_state, page_header
-from ui.theme import apply_plotly_layout, chart_palette
+from ui.theme import apply_plotly_layout, chart_palette, get_appliance_colors
 
 
 def _kpi_card(label: str, value: str, delta: str = "", delta_color: str = "normal",
@@ -268,11 +268,7 @@ def render_dashboard():
         enriched = enrich_appliances_with_energy(appliance_df, tariff=avg_tariff)
         top_appliances = enriched.nlargest(10, "monthly_kwh")
 
-        bar_colors = (
-            px.colors.sample_colorscale("Purples", [i / max(len(top_appliances) - 1, 1) for i in range(len(top_appliances))])
-            if len(top_appliances) > 1
-            else [colors["primary"]]
-        )
+        bar_colors = get_appliance_colors(top_appliances) or [colors["primary"]]
 
         fig4 = go.Figure(go.Bar(
             x=top_appliances["monthly_kwh"],

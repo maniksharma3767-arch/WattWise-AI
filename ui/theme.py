@@ -6,6 +6,8 @@ from __future__ import annotations
 
 import json
 import os
+import re
+import zlib
 from typing import Any
 
 import streamlit as st
@@ -53,6 +55,59 @@ PLOTLY_PALETTE = {
         "success": "#16816F",
     },
 }
+
+APPLIANCE_COLORS: list[str] = [
+    "#6366F1",
+    "#A855F7",
+    "#8B5CF6",
+    "#06B6D4",
+    "#14B8A6",
+    "#F59E0B",
+    "#EC4899",
+    "#818CF8",
+    "#10B981",
+    "#D946EF",
+]
+
+APPLIANCE_CATEGORY_COLORS: dict[str, str] = {
+    "cooling": "#6D28D9",
+    "kitchen": "#8B5CF6",
+    "laundry": "#06B6D4",
+    "lighting": "#F59E0B",
+    "entertainment": "#EC4899",
+    "electronics": "#14B8A6",
+    "water heating": "#D946EF",
+    "general": "#818CF8",
+}
+
+
+def get_appliance_color(name: str = "", category: Any = None) -> str:
+    """Return a consistent, high-contrast non-white color for an appliance bar or slice."""
+    norm_name = str(name or "").strip().lower()
+    if "refrigerator" in norm_name or "fridge" in norm_name:
+        return "#6366F1"
+    if re.search(r"\bfan\b", norm_name):
+        return "#A5A0D0"
+    if "air conditioner" in norm_name or re.search(r"\bac\b", norm_name):
+        return "#6D28D9"
+
+    norm_cat = str(category or "").strip().lower()
+    if norm_cat in APPLIANCE_CATEGORY_COLORS:
+        return APPLIANCE_CATEGORY_COLORS[norm_cat]
+
+    key = norm_cat or norm_name or "appliance"
+    idx = zlib.crc32(key.encode("utf-8")) % len(APPLIANCE_COLORS)
+    return APPLIANCE_COLORS[idx]
+
+
+def get_appliance_colors(df: Any) -> list[str]:
+    """Build deterministic bar/slice colors matching each appliance row in a DataFrame."""
+    if df is None or getattr(df, "empty", True):
+        return []
+    return [
+        get_appliance_color(str(row.get("name", "")), row.get("category"))
+        for _, row in df.iterrows()
+    ]
 
 
 def init_theme() -> None:

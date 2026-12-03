@@ -19,7 +19,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 import database as db
 from bill_calculator import enrich_appliances_with_energy
 from ui.components import page_header
-from ui.theme import apply_plotly_layout, chart_palette
+from ui.theme import apply_plotly_layout, chart_palette, get_appliance_color, get_appliance_colors
 
 
 APPLIANCE_PRESETS = {
@@ -455,7 +455,7 @@ def render_appliance_analyzer() -> None:
                     x=sorted_apps["monthly_kwh"],
                     y=sorted_apps["name"],
                     orientation="h",
-                    marker_color=colors["primary"],
+                    marker_color=get_appliance_colors(sorted_apps) or colors["primary"],
                     text=[f"{v:.1f} kWh ({s:.1f}%)" for v, s in zip(sorted_apps["monthly_kwh"], sorted_apps["pct_share"])],
                     textposition="outside",
                     cliponaxis=False,
@@ -474,11 +474,16 @@ def render_appliance_analyzer() -> None:
 
             with col_chart2:
                 st.subheader("Cost Contribution (%)")
+                pie_color_map = {
+                    str(row["name"]): get_appliance_color(str(row["name"]), row.get("category"))
+                    for _, row in enriched.iterrows()
+                }
                 fig_pie = px.pie(
                     enriched,
                     names="name",
                     values="monthly_cost",
-                    color_discrete_sequence=px.colors.qualitative.Plotly,
+                    color="name",
+                    color_discrete_map=pie_color_map,
                     hole=0.4,
                 )
                 apply_plotly_layout(fig_pie, height=320, margin=dict(l=10, r=10, t=20, b=20))
