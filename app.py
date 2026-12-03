@@ -70,10 +70,24 @@ else:
         "Add Consumption Data": "Add Consumption Data",
         "Reports & Data": "Reports & Data",
     }
+    NAV_BUTTON_SLUGS = {
+        "About": "about",
+        "Dashboard": "dashboard",
+        "Consumption Analytics": "analytics",
+        "ML Forecasting": "forecasting",
+        "Anomaly Detection": "anomaly",
+        "Appliance Intelligence": "appliance",
+        "Energy Optimization": "optimization",
+        "Bill Estimator": "bill",
+        "Add Consumption Data": "add",
+        "Reports & Data": "reports",
+    }
 
-    default_index = 0
-    if "nav_selection" in st.session_state and st.session_state["nav_selection"] in list(PAGES.keys()):
-        default_index = list(PAGES.keys()).index(st.session_state["nav_selection"])
+    if "nav_selection" not in st.session_state or st.session_state["nav_selection"] not in PAGES:
+        st.session_state["nav_selection"] = "About"
+
+    def _select_nav(target_page: str) -> None:
+        st.session_state["nav_selection"] = target_page
 
     with st.sidebar:
         st.markdown(
@@ -83,15 +97,22 @@ else:
             '<span class="brand-title">WattWise</span>'
             '<span class="brand-subtitle">Energy Intelligence</span>'
             '</div>'
-            '</div>',
+            '</div>'
+            '<div class="sidebar-nav-heading">Navigation</div>',
             unsafe_allow_html=True,
         )
 
-        selected = st.radio(
-            "Navigation",
-            list(PAGES.keys()),
-            index=default_index,
-        )
+        with st.container(key="ww_sidebar_nav"):
+            for label in PAGES:
+                is_active = st.session_state["nav_selection"] == label
+                st.button(
+                    label,
+                    key=f"nav_btn_{NAV_BUTTON_SLUGS[label]}",
+                    width="stretch",
+                    type="primary" if is_active else "secondary",
+                    on_click=_select_nav,
+                    args=(label,),
+                )
 
         st.markdown(
             '<div class="sidebar-theme-wrapper">'
@@ -101,7 +122,7 @@ else:
         )
         render_theme_selector()
 
-    page_name = PAGES[selected]
+    page_name = PAGES[st.session_state["nav_selection"]]
 
     render_main_topbar(page_name)
 
