@@ -1,6 +1,6 @@
 # ⚡ WattWise — AI-Based Electricity Consumption Analyzer
 
-**WattWise** is a browser-based electricity consumption analysis application built for an MDC (Minor Degree Course) college project. It combines consumption data management, interactive analytics, bill estimation, appliance auditing, forecasting, anomaly detection, and energy-saving recommendations in one Streamlit interface.
+**WattWise** is a browser-based electricity consumption analysis application built for an MDC (Minor Degree Course) college project. It combines consumption data management, interactive analytics, and machine-learning-based forecasting into one accessible Streamlit application.
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue)](https://www.python.org/)
 [![Streamlit](https://img.shields.io/badge/Streamlit-1.30%2B-red)](https://streamlit.io/)
@@ -10,7 +10,7 @@
 
 ## Overview
 
-Households often receive electricity bills without understanding which appliances contribute most to consumption or how usage changes over time. WattWise helps users turn raw consumption records into understandable insights through:
+Households often receive electricity bills without understanding which appliances contribute most to consumption or how usage changes over time. WattWise helps users turn raw consumption records into understandable insights for forecasting, anomaly detection, bill estimation, and energy-saving decisions.
 
 - Manual and CSV-based consumption entry
 - Historical analytics and interactive visualizations
@@ -53,9 +53,36 @@ Households often receive electricity bills without understanding which appliance
 | Visualization | Plotly |
 | Database | SQLite3 |
 | Testing | unittest / pytest |
-| Deployment | Render-compatible configuration |
+| Static frontend hosting | Vercel |
+| Streamlit application hosting | Render |
 
 Exact minimum dependency versions are defined in [`requirements.txt`](./requirements.txt).
+
+---
+
+## Deployment Architecture
+
+WattWise uses two complementary deployment roles:
+
+- **Vercel** hosts the static marketing frontend from the [`frontend/`](./frontend) directory. Vercel serves the project landing page, navigation, feature overview, and call-to-action interface. The `vercel.json` file sets `frontend` as the output directory.
+- **Render** hosts the Python/Streamlit application backend through [`render.yaml`](./render.yaml). Render installs `requirements.txt`, starts `app.py`, and exposes the interactive WattWise dashboard. Set the deployed Render service URL in [`frontend/config.js`](./frontend/config.js) using `RENDER_APP_URL` so that “Try WattWise” opens the dashboard.
+
+The deployment flow is:
+
+```text
+Browser
+  │
+  ▼
+Vercel — static WattWise landing frontend
+  │  (RENDER_APP_URL)
+  ▼
+Render — hosted Streamlit application
+  │
+  ▼
+SQLite database
+```
+
+This separation keeps the public presentation page lightweight on Vercel while the Python analytics and ML application runs on Render. The frontend and backend therefore have separate deployment lifecycles and URLs.
 
 ---
 
@@ -127,6 +154,8 @@ WattWise-AI/
 ├── README.md                      # Project documentation
 ├── EVALUATION_GUIDE.md            # Formulas and viva guide
 ├── LICENSE                        # MIT license
+├── render.yaml                    # Render Python/Streamlit deployment configuration
+├── vercel.json                    # Vercel static frontend configuration
 ├── database.py                    # SQLite initialization and CRUD operations
 ├── data_processor.py              # CSV processing and KPI calculations
 ├── bill_calculator.py             # Flat-rate and slab tariff calculations
@@ -153,7 +182,11 @@ WattWise-AI/
 │   └── styles.css
 ├── data/
 │   └── wattwise.db                # SQLite database, created automatically
-├── frontend/                      # Additional frontend assets/code
+├── frontend/                      # Static marketing frontend hosted on Vercel
+│   ├── index.html
+│   ├── config.js                 # Render Streamlit URL configuration
+│   ├── script.js
+│   └── style.css
 └── tests/
     ├── test_modules.py
     └── test_advanced_components.py
@@ -226,7 +259,7 @@ Training behavior adapts to dataset size:
 - 6–9 records: model is trained, but no time holdout is used
 - 10 or more records: first 80% is used for training and the final 20% for evaluation
 
-Lag and rolling features are shifted by one period to reduce the risk of data leakage. Performance is reported using MAE, MSE, RMSE, and R². The app also generates a seven-day recursive forecast and estimates the next month's consumption.
+Lag and rolling features are shifted by one period to reduce the risk of data leakage. Performance is reported using MAE, MSE, RMSE, and R². The app also generates a seven-day recursive forecast for short-horizon trend visualization.
 
 ---
 
@@ -296,7 +329,7 @@ Or, if pytest is installed:
 python -m pytest tests/test_modules.py tests/test_advanced_components.py -v
 ```
 
-Coverage includes bill calculations, appliance energy calculations, CSV validation, database CRUD operations, forecasting fallbacks and edge cases, anomaly detection, KPIs, period changes, and sample-data reproducibility.
+Coverage includes bill calculations, appliance energy calculations, CSV validation, database CRUD operations, forecasting fallbacks and edge cases, anomaly detection, KPIs, period changes, and sample-data cleanup.
 
 ---
 
