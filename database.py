@@ -8,14 +8,18 @@ import pandas as pd
 import os
 from datetime import datetime
 
-# Path to the SQLite database file
-DB_PATH = os.path.join(os.path.dirname(__file__), "data", "wattwise.db")
+# Path to the SQLite database file (supports WATTWISE_DB_PATH env var for Render persistent disk)
+DEFAULT_DB_PATH = os.path.join(os.path.dirname(__file__), "data", "wattwise.db")
+DB_PATH = os.environ.get("WATTWISE_DB_PATH") or DEFAULT_DB_PATH
 
 
 def get_connection():
     """Return a connection to the SQLite database."""
-    os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
-    conn = sqlite3.connect(DB_PATH)
+    db_dir = os.path.dirname(DB_PATH)
+    if db_dir:
+        os.makedirs(db_dir, exist_ok=True)
+    conn = sqlite3.connect(DB_PATH, timeout=30.0)
+    conn.execute("PRAGMA busy_timeout = 5000")
     conn.row_factory = sqlite3.Row  # Return rows as dict-like objects
     return conn
 

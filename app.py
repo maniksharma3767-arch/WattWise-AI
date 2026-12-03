@@ -43,7 +43,12 @@ from views.recommendations_page import render_recommendations
 from views.reports import render_reports
 
 if "active_view" not in st.session_state:
-    st.session_state["active_view"] = "landing"
+    view_param = str(st.query_params.get("view", "")).strip().lower()
+    if view_param == "dashboard":
+        st.session_state["active_view"] = "app"
+        st.session_state["nav_selection"] = "📊  Dashboard"
+    else:
+        st.session_state["active_view"] = "landing"
 
 if st.session_state["active_view"] == "landing":
     render_landing_page()

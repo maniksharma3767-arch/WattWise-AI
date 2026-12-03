@@ -1,0 +1,13 @@
+# Exclude Python / Streamlit backend files from Vercel static deployments
+*.py
+requirements.txt
+render.yaml
+.streamlit/
+data/
+tests/
+views/
+ui/
+__pycache__/
+*.pyc
+EVALUATION_GUIDE.md
+README.md
