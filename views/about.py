@@ -14,6 +14,40 @@ from ui.components import page_header
 from ui.icons import lucide_svg
 
 
+FUTURE_ENHANCEMENTS = [
+    (
+        "clock",
+        "Daily and Hourly Consumption Tracking",
+        "Enable users to monitor electricity consumption at daily and hourly intervals, providing more detailed insights into usage patterns.",
+    ),
+    (
+        "gauge",
+        "Smart-Meter and Utility API Integration",
+        "Integrate with smart meters and utility providers to automatically retrieve electricity consumption data and reduce manual data entry.",
+    ),
+    (
+        "bell",
+        "Email/SMS Anomaly and High-Usage Alerts",
+        "Notify users through email and SMS when unusual consumption patterns or unusually high electricity usage are detected.",
+    ),
+    (
+        "cloud",
+        "Multi-User Authentication and Cloud Persistence",
+        "Introduce secure user accounts, personalized dashboards and reliable cloud-based data storage to support multiple users.",
+    ),
+    (
+        "sun",
+        "Solar Generation and Grid-Offset Calculations",
+        "Track solar energy generation and calculate electricity consumption, solar contribution and energy exchanged with the grid.",
+    ),
+    (
+        "file-text",
+        "PDF Report Export",
+        "Allow users to generate and download detailed electricity consumption reports, analytics and usage summaries in PDF format.",
+    ),
+]
+
+
 def _card(icon: str, title: str, description: str, roadmap: bool = False) -> str:
     """Return a small presentational card for static product information."""
     kind = "ww-roadmap-item" if roadmap else "ww-capability"
@@ -107,6 +141,32 @@ def render_about() -> None:
     <h3>Act on relevant guidance</h3>
     <p>Prioritized recommendations combine your recorded usage and appliance information into next steps.</p>
   </article>
+</section>
+""",
+        unsafe_allow_html=True,
+    )
+
+    future_cards_html = "\n".join(
+        f"""  <article class="ww-future-card">
+    <div class="ww-future-card-top">
+      <span class="ww-future-icon">{lucide_svg(icon_name, size=18)}</span>
+      <span class="ww-future-badge">Planned</span>
+    </div>
+    <h3>{title}</h3>
+    <p>{description}</p>
+  </article>"""
+        for icon_name, title, description in FUTURE_ENHANCEMENTS
+    )
+    st.markdown(
+        f"""
+<section class="ww-future-section" aria-labelledby="ww-future-heading">
+  <div class="ww-future-header">
+    <h2 id="ww-future-heading">Future Enhancements</h2>
+    <p>What's next for WattWise? Explore the upcoming features planned to make energy monitoring smarter, more accessible and more insightful.</p>
+  </div>
+  <div class="ww-future-grid">
+{future_cards_html}
+  </div>
 </section>
 """,
         unsafe_allow_html=True,
