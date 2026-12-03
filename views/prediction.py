@@ -110,7 +110,7 @@ def _inject_forecast_card_styles() -> None:
 
 def render_prediction() -> None:
     page_header(
-        "🔮",
+        "sparkles",
         "Consumption Forecast",
         "Estimated electricity usage and projected costs.",
     )

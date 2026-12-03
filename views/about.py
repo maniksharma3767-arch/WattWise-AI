@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 import database as db
 from data_processor import compute_kpi
 from ui.components import page_header
+from ui.icons import lucide_svg
 
 
 def _card(icon: str, title: str, description: str, roadmap: bool = False) -> str:
@@ -28,7 +29,7 @@ def _card(icon: str, title: str, description: str, roadmap: bool = False) -> str
 def render_about() -> None:
     """Render a concise, data-aware product overview."""
     page_header(
-        "",
+        "info",
         "About WattWise",
         "Energy intelligence that turns household usage into clearer decisions.",
         badge="Private by design",
@@ -70,39 +71,39 @@ def render_about() -> None:
     metrics[3].metric("Appliances profiled", f"{len(appliance_df):,}")
 
     st.markdown(
-        """
+        f"""
 <div class="ww-section-heading">
   <h2>What WattWise helps you do</h2>
   <span>Practical insight from the data you provide</span>
 </div>
 <section class="ww-capabilities-grid">
   <article class="ww-capability">
-    <span class="ww-capability-icon">↗</span>
+    <span class="ww-capability-icon">{lucide_svg("trending-up", size=18)}</span>
     <h3>Follow consumption over time</h3>
     <p>Record readings or import a CSV to reveal trends, seasonal shifts, and month-to-month changes.</p>
   </article>
   <article class="ww-capability">
-    <span class="ww-capability-icon">₹</span>
+    <span class="ww-capability-icon">{lucide_svg("receipt", size=18)}</span>
     <h3>Understand estimated costs</h3>
     <p>Compare simple rates or progressive slabs and see how usage influences an estimated bill.</p>
   </article>
   <article class="ww-capability">
-    <span class="ww-capability-icon">⌁</span>
+    <span class="ww-capability-icon">{lucide_svg("activity", size=18)}</span>
     <h3>Spot unexpected usage</h3>
     <p>Usage monitoring highlights periods that differ noticeably from recent consumption patterns.</p>
   </article>
   <article class="ww-capability">
-    <span class="ww-capability-icon">◒</span>
+    <span class="ww-capability-icon">{lucide_svg("calendar", size=18)}</span>
     <h3>Plan the next billing cycle</h3>
     <p>Forecasting offers a next-period estimate when enough historical information is available.</p>
   </article>
   <article class="ww-capability">
-    <span class="ww-capability-icon">◈</span>
+    <span class="ww-capability-icon">{lucide_svg("plug", size=18)}</span>
     <h3>Find appliance loads</h3>
     <p>Model everyday appliances by power and duration to identify the largest likely energy contributors.</p>
   </article>
   <article class="ww-capability">
-    <span class="ww-capability-icon">✦</span>
+    <span class="ww-capability-icon">{lucide_svg("sparkles", size=18)}</span>
     <h3>Act on relevant guidance</h3>
     <p>Prioritized recommendations combine your recorded usage and appliance information into next steps.</p>
   </article>
@@ -112,24 +113,24 @@ def render_about() -> None:
     )
 
     st.markdown(
-        """
+        f"""
 <div class="ww-section-heading">
   <h2>Coming soon</h2>
   <span>Planned ways to make energy planning more proactive</span>
 </div>
 <section class="ww-roadmap-grid">
   <article class="ww-roadmap-item">
-    <span class="ww-roadmap-icon">☼</span>
+    <span class="ww-roadmap-icon">{lucide_svg("sun", size=18)}</span>
     <h3>Solar savings explorer</h3>
     <p>Estimate rooftop solar potential, payback, and the impact of offsetting household consumption.</p>
   </article>
   <article class="ww-roadmap-item">
-    <span class="ww-roadmap-icon">◷</span>
+    <span class="ww-roadmap-icon">{lucide_svg("target", size=18)}</span>
     <h3>Energy goals</h3>
     <p>Set a monthly usage or budget target and follow progress before the billing period closes.</p>
   </article>
   <article class="ww-roadmap-item">
-    <span class="ww-roadmap-icon">⌘</span>
+    <span class="ww-roadmap-icon">{lucide_svg("bell", size=18)}</span>
     <h3>Smarter alerts</h3>
     <p>Receive earlier warnings when recorded patterns indicate a potential bill surprise.</p>
   </article>

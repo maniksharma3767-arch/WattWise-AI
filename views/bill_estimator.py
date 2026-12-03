@@ -18,7 +18,7 @@ from ui.theme import apply_plotly_layout, chart_palette
 
 def render_bill_estimator():
     page_header(
-        "💰",
+        "receipt",
         "Electricity Bill Estimator",
         "Estimate bills using flat-rate or tiered slab pricing.",
     )

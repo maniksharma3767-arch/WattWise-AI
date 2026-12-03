@@ -157,16 +157,16 @@ def _inject_reports_styles() -> None:
 
 def render_reports() -> None:
     page_header(
-        "📋",
+        "file-text",
         "Reports & Data Management",
         "View consumption records, monthly reports, and data exports.",
     )
     _inject_reports_styles()
 
     tab_records, tab_summary, tab_sample = st.tabs([
-        "📋 Records",
-        "📊 Monthly Summary",
-        "🧪 Sample Data",
+        "Records",
+        "Monthly Summary",
+        "Sample Data",
     ])
 
     # ── Tab 1: Consumption Records & Record Management ───────────────────────
@@ -248,7 +248,7 @@ def render_reports() -> None:
                 filtered[["date_str", "kwh", "tariff", "category", "notes"]].rename(columns={"date_str": "date"})
             )
             st.download_button(
-                "⬇️ Export Records (CSV)",
+                "Export Records (CSV)",
                 data=csv_bytes,
                 file_name="wattwise_consumption_export.csv",
                 mime="text/csv",
@@ -283,9 +283,9 @@ def render_reports() -> None:
 
                 col_save, col_del = st.columns(2)
                 with col_save:
-                    save_clicked = st.form_submit_button("💾 Save Changes", width="stretch", type="primary")
+                    save_clicked = st.form_submit_button("Save Changes", width="stretch", type="primary")
                 with col_del:
-                    delete_clicked = st.form_submit_button("🗑️ Delete Record", width="stretch", type="secondary")
+                    delete_clicked = st.form_submit_button("Delete Record", width="stretch", type="secondary")
 
             if save_clicked:
                 ok = db.update_consumption(sel_id, str(new_date), new_kwh, new_tariff, new_cat, new_notes)
@@ -357,7 +357,7 @@ def render_reports() -> None:
 
             csv_bytes = dataframe_to_csv_bytes(monthly)
             st.download_button(
-                "📥 Download Monthly Report (CSV)",
+                "Download Monthly Report (CSV)",
                 data=csv_bytes,
                 file_name="wattwise_monthly_summary.csv",
                 mime="text/csv",
@@ -380,13 +380,13 @@ def render_reports() -> None:
         if has_sample:
             col1, col2 = st.columns(2)
             with col1:
-                if st.button("🔄 Reload Sample Data", width="stretch"):
+                if st.button("Reload Sample Data", width="stretch"):
                     db.delete_all_sample_data()
                     c_ok, a_ok = sd.load_sample_data(db)
                     st.success(f"Reloaded {c_ok} consumption and {a_ok} appliance records.")
                     st.rerun()
             with col2:
-                if st.button("🗑️ Remove Sample Data", type="secondary", width="stretch"):
+                if st.button("Remove Sample Data", type="secondary", width="stretch"):
                     ok = db.delete_all_sample_data()
                     if ok:
                         st.success("Sample data removed.")
@@ -394,7 +394,7 @@ def render_reports() -> None:
                     else:
                         st.error("Could not remove sample data.")
         else:
-            if st.button("📥 Load Sample Data", width="stretch", type="primary"):
+            if st.button("Load Sample Data", width="stretch", type="primary"):
                 c_ok, a_ok = sd.load_sample_data(db)
                 if c_ok > 0:
                     st.success(f"Loaded {c_ok} consumption and {a_ok} appliance records.")

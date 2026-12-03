@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 st.set_page_config(
     page_title="WattWise — Electricity Analyzer",
-    page_icon="⚡",
+    page_icon=":material/bolt:",
     layout="wide",
     initial_sidebar_state="expanded",
     menu_items={
@@ -26,6 +26,7 @@ st.set_page_config(
 
 import database as db
 from ui.components import render_main_topbar, render_theme_selector
+from ui.icons import lucide_svg
 from ui.theme import init_theme, inject_global_styles, inject_theme_bridge
 
 db.initialize_database()
@@ -46,7 +47,7 @@ if "active_view" not in st.session_state:
     view_param = str(st.query_params.get("view", "")).strip().lower()
     if view_param == "dashboard":
         st.session_state["active_view"] = "app"
-        st.session_state["nav_selection"] = "📊  Dashboard"
+        st.session_state["nav_selection"] = "Dashboard"
     else:
         st.session_state["active_view"] = "landing"
 
@@ -58,16 +59,16 @@ else:
     inject_global_styles()
 
     PAGES = {
-        "🏠  About": "About",
-        "📊  Dashboard": "Dashboard",
-        "📈  Consumption Analytics": "Consumption Analytics",
-        "🤖  ML Forecasting": "ML Forecasting",
-        "🚨  Anomaly Detection": "Anomaly Detection",
-        "🔌  Appliance Intelligence": "Appliance Intelligence",
-        "💡  Energy Optimization": "Energy Optimization",
-        "💰  Bill Estimator": "Bill Estimator",
-        "➕  Add Consumption Data": "Add Consumption Data",
-        "📋  Reports & Data": "Reports & Data",
+        "About": "About",
+        "Dashboard": "Dashboard",
+        "Consumption Analytics": "Consumption Analytics",
+        "ML Forecasting": "ML Forecasting",
+        "Anomaly Detection": "Anomaly Detection",
+        "Appliance Intelligence": "Appliance Intelligence",
+        "Energy Optimization": "Energy Optimization",
+        "Bill Estimator": "Bill Estimator",
+        "Add Consumption Data": "Add Consumption Data",
+        "Reports & Data": "Reports & Data",
     }
 
     default_index = 0
@@ -77,7 +78,7 @@ else:
     with st.sidebar:
         st.markdown(
             '<div class="sidebar-brand-container">'
-            '<div class="sidebar-brand-icon">⚡</div>'
+            f'<div class="sidebar-brand-icon">{lucide_svg("zap", size=19, stroke_width=2.1)}</div>'
             '<div class="sidebar-brand-text">'
             '<span class="brand-title">WattWise</span>'
             '<span class="brand-subtitle">Energy Intelligence</span>'

@@ -22,7 +22,7 @@ from ui.theme import apply_plotly_layout, chart_palette
 
 def render_analytics():
     page_header(
-        "📈",
+        "trending-up",
         "Consumption Analytics",
         "Monthly trends, seasonal patterns, and category breakdowns.",
     )
@@ -40,7 +40,7 @@ def render_analytics():
     df["month_str"] = df["date"].dt.strftime("%b %Y")
 
     # ── Interactive Filter Bar ───────────────────────────────────────────────
-    with st.expander("🔍 Filters", expanded=True):
+    with st.expander("Filters", expanded=True):
         col_f1, col_f2, col_f3 = st.columns(3)
         with col_f1:
             all_years = sorted(df["year"].unique())

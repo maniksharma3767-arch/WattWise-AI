@@ -32,54 +32,59 @@ def _inject_anomaly_styles() -> None:
         .ww-anom-grid {
             display: grid;
             grid-template-columns: repeat(5, minmax(0, 1fr));
-            gap: 0.85rem;
-            margin: 0.25rem 0 1.15rem;
+            gap: 0.9rem;
+            margin: 0.35rem 0 1.25rem;
         }
         .ww-anom-card {
             background: var(--ww-surface);
             border: 1px solid var(--ww-border);
             border-radius: var(--ww-radius-md);
             box-shadow: var(--ww-shadow);
-            padding: 1rem 1.05rem;
+            padding: 1.05rem 1.15rem;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            min-height: 118px;
-            transition: transform .18s var(--ww-ease), box-shadow .18s var(--ww-ease);
+            min-height: 124px;
+            transition: transform .18s var(--ww-ease), box-shadow .18s var(--ww-ease), border-color .18s var(--ww-ease);
         }
         .ww-anom-card:hover {
             box-shadow: var(--ww-shadow-hover);
+            border-color: color-mix(in srgb, var(--ww-primary) 28%, var(--ww-border));
             transform: translateY(-2px);
         }
         .ww-anom-label {
             color: var(--ww-text-muted);
-            font-size: 0.76rem;
-            font-weight: 700;
-            letter-spacing: 0.03em;
+            font-size: 0.72rem;
+            font-weight: 650;
+            letter-spacing: 0.04em;
+            line-height: 1.35;
             text-transform: uppercase;
             margin: 0;
         }
         .ww-anom-val {
             color: var(--ww-text);
-            font-size: clamp(1.3rem, 1.9vw, 1.65rem);
-            font-weight: 760;
+            font-size: clamp(1.35rem, 1.9vw, 1.68rem);
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
             letter-spacing: -0.03em;
             line-height: 1.2;
-            margin: 0.35rem 0;
+            margin: 0.4rem 0;
         }
         .ww-anom-sub {
             color: var(--ww-text-muted);
-            font-size: 0.78rem;
+            font-size: 0.79rem;
+            font-weight: 450;
+            line-height: 1.35;
             margin: 0;
         }
         .ww-anom-status-badge {
             display: inline-block;
             border-radius: 999px;
-            font-size: 0.78rem;
-            font-weight: 700;
-            padding: 0.25rem 0.65rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.24rem 0.65rem;
             width: fit-content;
-            margin: 0.3rem 0;
+            margin: 0.35rem 0;
         }
         .ww-anom-status-badge.active {
             background: var(--ww-success-soft);
@@ -110,14 +115,14 @@ def _inject_anomaly_styles() -> None:
         }
         .ww-alert-title {
             color: var(--ww-text);
-            font-size: 0.98rem;
-            font-weight: 720;
+            font-size: 0.96rem;
+            font-weight: 650;
             margin: 0;
         }
         .ww-alert-pill {
             border-radius: 999px;
             font-size: 0.72rem;
-            font-weight: 700;
+            font-weight: 600;
             padding: 0.24rem 0.65rem;
             white-space: nowrap;
         }
@@ -149,15 +154,15 @@ def _inject_anomaly_styles() -> None:
             margin-bottom: 0.35rem !important;
         }
         section[data-testid="stMain"] [data-testid="stRadio"] [data-testid="stWidgetLabel"] p {
-            font-size: 1.1rem !important;
-            font-weight: 700 !important;
+            font-size: 0.98rem !important;
+            font-weight: 600 !important;
             color: var(--ww-text) !important;
             line-height: 1.4 !important;
             margin: 0 !important;
         }
         section[data-testid="stMain"] [data-testid="stRadio"] [data-testid="stTooltipIcon"] {
-            width: 1.15rem !important;
-            height: 1.15rem !important;
+            width: 1.1rem !important;
+            height: 1.1rem !important;
             color: var(--ww-text-muted) !important;
             display: inline-flex !important;
             align-items: center !important;
@@ -165,20 +170,20 @@ def _inject_anomaly_styles() -> None:
         section[data-testid="stMain"] [data-testid="stRadio"] [role="radiogroup"] {
             display: flex !important;
             flex-wrap: wrap !important;
-            gap: 0.75rem !important;
-            margin-top: 0.25rem !important;
-            margin-bottom: 0.4rem !important;
+            gap: 0.65rem !important;
+            margin-top: 0.3rem !important;
+            margin-bottom: 0.5rem !important;
         }
         section[data-testid="stMain"] [data-testid="stRadio"] label[data-baseweb="radio"] {
             display: inline-flex !important;
             align-items: center !important;
-            gap: 0.5rem !important;
+            gap: 0.48rem !important;
             background: var(--ww-surface) !important;
-            border: 1.5px solid var(--ww-border-strong) !important;
-            border-radius: 12px !important;
-            padding: 0.6rem 1.05rem !important;
+            border: 1px solid var(--ww-border-strong) !important;
+            border-radius: 10px !important;
+            padding: 0.5rem 0.95rem !important;
             margin: 0 !important;
-            min-height: 44px !important;
+            min-height: 40px !important;
             cursor: pointer !important;
             box-shadow: 0 1px 2px rgba(20, 27, 53, .04) !important;
             transition: all 0.18s var(--ww-ease) !important;
@@ -190,7 +195,7 @@ def _inject_anomaly_styles() -> None:
         section[data-testid="stMain"] [data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked) {
             background: var(--ww-primary-soft) !important;
             border-color: var(--ww-primary) !important;
-            box-shadow: 0 2px 10px rgba(79, 70, 229, 0.16) !important;
+            box-shadow: 0 2px 10px rgba(79, 70, 229, 0.14) !important;
         }
         section[data-testid="stMain"] [data-testid="stRadio"] label[data-baseweb="radio"] > div:first-child {
             display: flex !important;
@@ -199,15 +204,15 @@ def _inject_anomaly_styles() -> None:
         }
         section[data-testid="stMain"] [data-testid="stRadio"] label[data-baseweb="radio"] p,
         section[data-testid="stMain"] [data-testid="stRadio"] label[data-baseweb="radio"] span {
-            font-size: 1.03rem !important;
-            font-weight: 600 !important;
+            font-size: 0.92rem !important;
+            font-weight: 500 !important;
             color: var(--ww-text) !important;
             line-height: 1.35 !important;
             margin: 0 !important;
         }
         section[data-testid="stMain"] [data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked) p {
             color: var(--ww-primary) !important;
-            font-weight: 720 !important;
+            font-weight: 650 !important;
         }
         @media (max-width: 1050px) {
             .ww-anom-grid {
@@ -237,9 +242,10 @@ def _highlight_status_row(row: pd.Series) -> list[str]:
 
 def render_anomaly_detection() -> None:
     page_header(
-        "🚨",
+        "activity",
         "Unusual Consumption Detection",
-        "Identify unusual increases or decreases in electricity usage.",
+        "Monitor your electricity readings to identify unusual increases or drops compared with your normal usage patterns.",
+        badge="Consumption Monitoring",
     )
     _inject_anomaly_styles()
 

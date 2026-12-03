@@ -28,7 +28,7 @@ PRIORITY_COLORS = {
 
 def render_recommendations():
     page_header(
-        "💡",
+        "lightbulb",
         "Energy Optimization",
         "Practical ways to reduce electricity usage and monthly bills.",
     )
@@ -57,7 +57,7 @@ def render_recommendations():
     )
 
     if not recs:
-        st.success("✓ Your consumption patterns are highly optimized! No corrective recommendations required.")
+        st.success("Your consumption patterns are well balanced. No corrective recommendations are required.")
         return
 
     # ── Summary Metrics Bar ──────────────────────────────────────────────────

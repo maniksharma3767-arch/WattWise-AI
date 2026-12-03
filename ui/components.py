@@ -6,13 +6,14 @@ from __future__ import annotations
 
 import streamlit as st
 
+from ui.icons import lucide_svg
 from ui.theme import VALID_THEME_PREFS, get_theme_pref, set_theme_pref
 
 THEME_OPTIONS = ["system", "light", "dark"]
 THEME_LABELS = {
-    "system": "💻 System",
-    "light": "☀️ Light",
-    "dark": "🌙 Dark",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark",
 }
 
 
@@ -45,10 +46,11 @@ def render_theme_selector() -> None:
 
 def render_main_topbar(page_title: str) -> None:
     """Application top bar with page context."""
+    logo_svg = lucide_svg("zap", size=18, stroke_width=2.1)
     st.markdown(
         f'<div class="ww-topbar">'
         f'<div class="ww-topbar-brand">'
-        f'<span class="ww-topbar-logo">⚡</span>'
+        f'<span class="ww-topbar-logo">{logo_svg}</span>'
         f'<div>'
         f'<p class="ww-topbar-app">WattWise</p>'
         f'<p class="ww-topbar-page">{page_title}</p>'
@@ -67,19 +69,21 @@ def page_header(
     badge: str | None = None,
     badge_live: bool = False,
 ) -> None:
-    """Consistent page hero banner."""
+    """Consistent SaaS page hero banner using clean Lucide line icons."""
     badge_html = ""
     if badge:
         live = '<span class="ww-live-dot"></span>' if badge_live else ""
         badge_html = f'<div class="ww-page-header-badge">{live}{badge}</div>'
-    icon_html = f'<div class="ww-page-header-icon">{icon}</div>' if icon else ""
+    icon_svg = lucide_svg(icon, size=22, stroke_width=1.9) if icon else ""
+    icon_html = f'<div class="ww-page-header-icon">{icon_svg}</div>' if icon_svg else ""
+    sub_html = f"<p>{subtitle}</p>" if subtitle else ""
     st.markdown(
         f'<div class="ww-page-header">'
         f'<div class="ww-page-header-main">'
         f'{icon_html}'
         f'<div class="ww-page-header-titles">'
         f'<h1>{title}</h1>'
-        f'<p>{subtitle}</p>'
+        f'{sub_html}'
         f'</div>'
         f'</div>'
         f'{badge_html}'
@@ -88,8 +92,9 @@ def page_header(
     )
 
 
-def empty_state(message: str, icon: str = "") -> None:
-    icon_html = f'<div class="ww-empty-icon">{icon}</div>' if icon else ""
+def empty_state(message: str, icon: str = "info") -> None:
+    icon_svg = lucide_svg(icon, size=28, stroke_width=1.7) if icon else ""
+    icon_html = f'<div class="ww-empty-icon">{icon_svg}</div>' if icon_svg else ""
     st.markdown(
         f'<div class="ww-empty-state">{icon_html}<p>{message}</p></div>',
         unsafe_allow_html=True,

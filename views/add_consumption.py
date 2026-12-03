@@ -17,7 +17,7 @@ from ui.components import page_header
 
 def render_add_consumption():
     page_header(
-        "➕",
+        "plus-circle",
         "Add Consumption Data",
         "Log meter readings or import a CSV file.",
     )

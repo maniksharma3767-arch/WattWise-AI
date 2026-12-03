@@ -359,7 +359,7 @@ def _inject_appliance_ui_styles() -> None:
 
 def render_appliance_analyzer() -> None:
     page_header(
-        "🔌",
+        "plug",
         "Appliance Energy Intelligence",
         "Appliance usage, cost breakdown, and savings simulator.",
     )
@@ -370,10 +370,10 @@ def render_appliance_analyzer() -> None:
     tariff = float(cons_df["tariff"].mean()) if not cons_df.empty else 6.50
 
     tab_overview, tab_add, tab_edit, tab_simulator = st.tabs([
-        "📊 Appliance Inventory & Breakdown",
-        "➕ Add Appliance",
-        "✏️ Edit / Delete",
-        "💡 Efficiency 'What-If' Simulator",
+        "Appliance Inventory & Breakdown",
+        "Add Appliance",
+        "Edit / Delete",
+        "Efficiency 'What-If' Simulator",
     ])
 
     df = db.get_all_appliances()
@@ -559,7 +559,7 @@ def render_appliance_analyzer() -> None:
                 )
                 if ok:
                     est_kwh = (new_watts * new_qty * new_hours * new_days) / 1000.0
-                    st.success(f"✓ **{new_name}** added! Estimated consumption: **{est_kwh:.1f} kWh/month** (~₹{est_kwh * tariff:,.0f}/mo).")
+                    st.success(f"**{new_name}** added! Estimated consumption: **{est_kwh:.1f} kWh/month** (~₹{est_kwh * tariff:,.0f}/mo).")
                     st.rerun()
                 else:
                     st.error("Failed to insert appliance record.")
@@ -608,21 +608,21 @@ def render_appliance_analyzer() -> None:
                     category=e_cat,
                     notes=e_notes.strip(),
                 ):
-                    st.success(f"✓ **{e_name}** successfully updated!")
+                    st.success(f"**{e_name}** successfully updated!")
                     st.rerun()
                 else:
                     st.error("Failed to update appliance.")
 
             if delete_clicked:
                 if db.delete_appliance(selected_app_id):
-                    st.success("✓ Appliance deleted.")
+                    st.success("Appliance deleted.")
                     st.rerun()
                 else:
                     st.error("Could not delete appliance.")
 
     # ── Tab 4: Interactive 'What-If' Efficiency Insight Simulator ────────────
     with tab_simulator:
-        st.markdown("### 💡 Efficiency Simulator")
+        st.markdown("### Efficiency Simulator")
 
         if enriched.empty:
             st.info("Please profile appliances first to run what-if simulations.")

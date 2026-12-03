@@ -421,7 +421,7 @@ def render_landing_page():
     # Helper to switch cleanly to the existing dashboard
     def go_to_dashboard():
         st.session_state["active_view"] = "app"
-        st.session_state["nav_selection"] = "📊  Dashboard"
+        st.session_state["nav_selection"] = "Dashboard"
         st.rerun()
 
     # ---------------------------------------------------------

@@ -31,7 +31,7 @@ def _kpi_card(label: str, value: str, delta: str = "", delta_color: str = "norma
 
 def render_dashboard():
     page_header(
-        "⚡",
+        "zap",
         "WattWise Dashboard",
         "Overview of your electricity usage and estimated costs.",
         badge="Live",
