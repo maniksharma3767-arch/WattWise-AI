@@ -8,5 +8,5 @@
  * Leave as an empty string ("") until your Render service URL is created.
  */
 window.WATTWISE_CONFIG = {
-  RENDER_APP_URL: "",
+  RENDER_APP_URL: "https://wattwise-ai-6m13.onrender.com",
 };
